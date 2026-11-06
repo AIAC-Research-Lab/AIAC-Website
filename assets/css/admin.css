@@ -111,6 +111,10 @@
   white-space: nowrap;
 }
 
+.admin-sidebar.collapsed .admin-sidebar-brand-text {
+  display: none;
+}
+
 .admin-sidebar-logo-icon {
   width: 1.35rem;
   height: 1.35rem;
