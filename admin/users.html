@@ -294,8 +294,13 @@
           </div>
         </div>
 
+        <!-- Demo Notice -->
+        <div class="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed" role="note">
+          <span class="font-bold font-mono">Demonstration data:</span> every record on this page is fictional and held in memory only; changes are lost on reload. Safeguards such as self-demotion and last-Admin checks are user-experience aids only. They are <strong>not</strong> security or authorization. Real enforcement will come from the shared backend. Demo acting admin: <span id="demo-acting-admin" class="font-mono">--</span>.
+        </div>
+
         <!-- B. Dynamic Summary Cards -->
-        <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+        <div class="grid grid-cols-2 lg:grid-cols-5 gap-4 sm:gap-5">
           <!-- Total Users -->
           <div class="admin-stat-card">
             <div class="admin-stat-header">
@@ -350,16 +355,33 @@
           <!-- Inactive / Suspended Users -->
           <div class="admin-stat-card">
             <div class="admin-stat-header">
-              <span class="admin-stat-label">INACTIVE / SUSPENDED</span>
+              <span class="admin-stat-label">INACTIVE</span>
+              <div class="admin-stat-icon-wrap text-slate-600 bg-slate-100 dark:bg-slate-800/60">
+                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+                </svg>
+              </div>
+            </div>
+            <div id="stat-inactive-users" class="admin-stat-value text-slate-600 dark:text-slate-300">--</div>
+            <div class="admin-stat-footer">
+              <span>Access paused</span>
+              <span class="text-slate-500 font-semibold">Reversible</span>
+            </div>
+          </div>
+
+          <!-- Suspended Users -->
+          <div class="admin-stat-card">
+            <div class="admin-stat-header">
+              <span class="admin-stat-label">SUSPENDED</span>
               <div class="admin-stat-icon-wrap text-red-600 bg-red-50 dark:bg-red-950/40">
                 <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24">
                   <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636" />
                 </svg>
               </div>
             </div>
-            <div id="stat-inactive-users" class="admin-stat-value text-red-600 dark:text-red-400">--</div>
+            <div id="stat-suspended-users" class="admin-stat-value text-red-600 dark:text-red-400">--</div>
             <div class="admin-stat-footer">
-              <span>Access paused or revoked</span>
+              <span>Access revoked</span>
               <span class="text-red-500 font-semibold">Restricted</span>
             </div>
           </div>
@@ -378,14 +400,15 @@
                 type="text"
                 id="user-search-input"
                 class="admin-input admin-search-input"
-                placeholder="Search by name, email, or ID..."
+                aria-label="Search users by name, email, USN, employee ID or user ID"
+                placeholder="Name, email, USN / Employee ID, or User ID"
               />
             </div>
 
             <!-- Filter Controls -->
             <div class="flex flex-wrap items-center gap-2.5 w-full sm:w-auto">
               <!-- Role Filter -->
-              <select id="role-filter" class="admin-select text-xs py-1.5 w-36">
+              <select id="role-filter" class="admin-select text-xs py-1.5 w-36" aria-label="Filter by role">
                 <option value="all">All Roles</option>
                 <option value="Admin">Admin</option>
                 <option value="Faculty">Faculty</option>
@@ -395,15 +418,16 @@
               </select>
 
               <!-- Status Filter -->
-              <select id="status-filter" class="admin-select text-xs py-1.5 w-36">
+              <select id="status-filter" class="admin-select text-xs py-1.5 w-36" aria-label="Filter by account status">
                 <option value="all">All Statuses</option>
                 <option value="active">Active</option>
                 <option value="pending">Pending</option>
-                <option value="suspended">Suspended / Inactive</option>
+                <option value="inactive">Inactive</option>
+                <option value="suspended">Suspended</option>
               </select>
 
               <!-- Sort Filter -->
-              <select id="sort-select" class="admin-select text-xs py-1.5 w-40">
+              <select id="sort-select" class="admin-select text-xs py-1.5 w-40" aria-label="Sort users">
                 <option value="date-desc">Registered: Newest</option>
                 <option value="date-asc">Registered: Oldest</option>
                 <option value="name-asc">Name: A to Z</option>
@@ -422,15 +446,17 @@
 
           <!-- Table Content -->
           <div class="overflow-x-auto">
-            <table class="admin-table">
+            <!-- Table layout: desktop and large tablets (lg and up) -->
+            <table class="admin-table hidden lg:table">
+              <caption class="sr-only">Fictional demonstration user accounts with role, department, pod, status and registration date</caption>
               <thead>
                 <tr>
-                  <th scope="col">User ID</th>
+                  <th scope="col" class="hidden xl:table-cell">User ID</th>
                   <th scope="col">Name & Institutional Email</th>
                   <th scope="col">Role</th>
                   <th scope="col">Department / Pod</th>
                   <th scope="col">Account Status</th>
-                  <th scope="col">Registered</th>
+                  <th scope="col" class="hidden xl:table-cell">Registered</th>
                   <th scope="col" class="text-right">Actions</th>
                 </tr>
               </thead>
@@ -438,6 +464,11 @@
                 <!-- Dynamically populated by users.js -->
               </tbody>
             </table>
+
+            <!-- Compact card layout: phones and tablets (below lg) -->
+            <ul id="users-card-list" class="lg:hidden divide-y divide-[#e2e8f0] dark:divide-[#1e293b]" aria-label="User accounts">
+              <!-- Dynamically populated by users.js -->
+            </ul>
 
             <!-- Empty Search State -->
             <div id="table-empty-state" class="hidden p-12 text-center">
@@ -448,7 +479,7 @@
               <p class="text-xs text-[#64748b] dark:text-[#94a3b8] max-w-sm mx-auto mb-4">
                 No user accounts matched your search keywords or filter criteria.
               </p>
-              <button id="empty-reset-btn" class="admin-btn admin-btn-secondary admin-btn-sm">
+              <button type="button" id="empty-reset-btn" class="admin-btn admin-btn-secondary admin-btn-sm">
                 Clear Filters
               </button>
             </div>
@@ -499,20 +530,20 @@
         <div class="admin-modal-body space-y-4">
           <!-- Demonstration Notice -->
           <div class="p-3 rounded-lg bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/60 text-[11px] text-blue-800 dark:text-blue-300 leading-relaxed">
-            <span class="font-bold font-mono">Demonstration Mode:</span> This account is added to the in-memory store for this session. It will be wired to Member 1's FastAPI backend (POST /api/v1/users) when ready.
+            <span class="font-bold font-mono">Demonstration Mode:</span> This fictional account is added to the in-memory store for this page session only. Nothing is saved or sent anywhere.
           </div>
 
           <!-- Full Name -->
           <div>
             <label for="add-user-name" class="admin-label">Full Name <span class="text-blue-600">*</span></label>
-            <input type="text" id="add-user-name" required class="admin-input" placeholder="e.g. Anand R. Kulkarni" />
+            <input type="text" id="add-user-name" required maxlength="80" autocomplete="off" class="admin-input" placeholder="e.g. Anand R. Kulkarni" />
             <span id="add-user-name-error" class="hidden text-[11px] text-red-500 font-mono mt-1 block"></span>
           </div>
 
           <!-- Institutional Email -->
           <div>
             <label for="add-user-email" class="admin-label">Institutional Email <span class="text-blue-600">*</span></label>
-            <input type="email" id="add-user-email" required class="admin-input" placeholder="e.g. anand.k@bmsit.in" />
+            <input type="email" id="add-user-email" required maxlength="120" autocomplete="off" class="admin-input" placeholder="e.g. anand.k@bmsit.in" />
             <span id="add-user-email-error" class="hidden text-[11px] text-red-500 font-mono mt-1 block"></span>
           </div>
 
@@ -520,11 +551,12 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="add-user-usn" class="admin-label">USN / Employee ID</label>
-              <input type="text" id="add-user-usn" class="admin-input uppercase" placeholder="e.g. 1BM23CS012" />
+              <input type="text" id="add-user-usn" maxlength="30" autocomplete="off" class="admin-input uppercase" placeholder="e.g. 1BM23CS012" />
+              <span id="add-user-usn-error" class="hidden text-[11px] text-red-500 font-mono mt-1 block"></span>
             </div>
             <div>
               <label for="add-user-dept" class="admin-label">Department</label>
-              <input type="text" id="add-user-dept" class="admin-input" value="Department of CSE" />
+              <input type="text" id="add-user-dept" maxlength="80" class="admin-input" value="Department of CSE" />
             </div>
           </div>
 
@@ -613,15 +645,40 @@
             <span class="text-[#64748b] font-mono uppercase text-[10px] block mb-1">Registered Date</span>
             <span id="view-user-date" class="font-mono text-[#091124] dark:text-white">--</span>
           </div>
-          <div class="col-span-2">
-            <span class="text-[#64748b] font-mono uppercase text-[10px] block mb-1">Department & Research Pod</span>
+          <div>
+            <span class="text-[#64748b] font-mono uppercase text-[10px] block mb-1">Department</span>
+            <span id="view-user-dept" class="font-sans text-[#091124] dark:text-white">--</span>
+          </div>
+          <div>
+            <span class="text-[#64748b] font-mono uppercase text-[10px] block mb-1">Research Pod</span>
             <span id="view-user-pod" class="font-sans text-[#091124] dark:text-white">--</span>
+          </div>
+        </div>
+
+        <!-- Registration Information (fictional) -->
+        <div class="pt-4 border-t border-[#e2e8f0] dark:border-[#1e293b]">
+          <span class="text-[#64748b] font-mono uppercase text-[10px] block mb-2">Registration Information (fictional demo data)</span>
+          <div class="grid grid-cols-2 gap-4 text-xs">
+            <div>
+              <span class="text-[#64748b] font-mono uppercase text-[10px] block mb-1">Account Category</span>
+              <span id="view-user-category" class="text-[#091124] dark:text-white">--</span>
+              <span class="block text-[10px] text-[#64748b] mt-0.5">Classification only; grants no permissions.</span>
+            </div>
+            <div>
+              <span class="text-[#64748b] font-mono uppercase text-[10px] block mb-1">Terms & Ethics Agreement</span>
+              <span id="view-user-terms" class="text-[#091124] dark:text-white">--</span>
+            </div>
+            <div class="col-span-2">
+              <span class="text-[#64748b] font-mono uppercase text-[10px] block mb-1">Research Interests</span>
+              <span id="view-user-interests" class="text-[#091124] dark:text-white">--</span>
+            </div>
           </div>
         </div>
 
         <!-- RBAC Permissions Preview -->
         <div class="pt-4 border-t border-[#e2e8f0] dark:border-[#1e293b]">
-          <span class="text-[#64748b] font-mono uppercase text-[10px] block mb-2">Granted RBAC Capabilities</span>
+          <span class="text-[#64748b] font-mono uppercase text-[10px] block mb-2">Granted RBAC Capabilities (display only)</span>
+          <p id="view-user-role-desc" class="text-[11px] text-[#64748b] mb-2"></p>
           <div id="view-user-permissions" class="flex flex-wrap gap-1.5 font-mono text-[10px]">
             <!-- Populated dynamically -->
           </div>
@@ -649,18 +706,23 @@
         <div class="admin-modal-body space-y-4">
           <div>
             <label for="edit-user-name" class="admin-label">Full Name <span class="text-blue-600">*</span></label>
-            <input type="text" id="edit-user-name" required class="admin-input" />
+            <input type="text" id="edit-user-name" required maxlength="80" autocomplete="off" class="admin-input" />
             <span id="edit-user-name-error" class="hidden text-[11px] text-red-500 font-mono mt-1 block"></span>
           </div>
           <div>
             <label for="edit-user-email" class="admin-label">Institutional Email <span class="text-blue-600">*</span></label>
-            <input type="email" id="edit-user-email" required class="admin-input" />
+            <input type="email" id="edit-user-email" required maxlength="120" autocomplete="off" class="admin-input" />
             <span id="edit-user-email-error" class="hidden text-[11px] text-red-500 font-mono mt-1 block"></span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
             <div>
               <label for="edit-user-usn" class="admin-label">USN / Employee ID</label>
-              <input type="text" id="edit-user-usn" class="admin-input uppercase" />
+              <input type="text" id="edit-user-usn" maxlength="30" autocomplete="off" class="admin-input uppercase" />
+              <span id="edit-user-usn-error" class="hidden text-[11px] text-red-500 font-mono mt-1 block"></span>
+            </div>
+            <div>
+              <label for="edit-user-dept" class="admin-label">Department</label>
+              <input type="text" id="edit-user-dept" maxlength="80" class="admin-input" />
             </div>
             <div>
               <label for="edit-user-pod" class="admin-label">Research Pod</label>
@@ -700,8 +762,11 @@
         <div class="admin-modal-body space-y-4">
           <!-- Governance Warning -->
           <div class="p-3 rounded-lg bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 text-[11px] text-amber-800 dark:text-amber-300 leading-relaxed">
-            <span class="font-bold font-mono">Role Governance Notice:</span> Role changes in demonstration mode update the in-memory display state. In production, elevated roles are validated by Member 1's FastAPI backend and logged in the immutable audit trail.
+            <span class="font-bold font-mono">Demo only:</span> Role changes are not protected by backend authorization. Real permission enforcement will be implemented through the shared backend.
           </div>
+
+          <!-- Blocked-action explanation -->
+          <div id="role-modal-error" class="hidden p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 text-[11px] text-red-700 dark:text-red-300 leading-relaxed" role="alert"></div>
 
           <div>
             <span class="text-xs text-[#64748b] block mb-1">Target Account</span>
@@ -711,8 +776,8 @@
 
           <!-- Role Options List -->
           <div>
-            <label class="admin-label mb-2">Select Assigned Role</label>
-            <div class="space-y-2">
+            <span class="admin-label mb-2 block" id="role-radiogroup-label">Select Assigned Role</span>
+            <div class="space-y-2" role="radiogroup" aria-labelledby="role-radiogroup-label">
               <label class="flex items-center gap-3 p-2.5 rounded-lg border border-[#e2e8f0] dark:border-[#1e293b] hover:bg-[#f1f5f9] dark:hover:bg-[#111a2e] cursor-pointer transition">
                 <input type="radio" name="assigned_role" value="Student" class="text-blue-600 focus:ring-blue-500" />
                 <span class="text-xs font-medium flex-1">Student <span class="text-[#64748b] font-normal block text-[11px]">Undergraduate applicant & public artifacts viewer</span></span>
@@ -767,8 +832,9 @@
         <p id="status-modal-message" class="text-xs leading-relaxed text-[#334155] dark:text-[#94a3b8]">
           Are you sure you want to change this user's account status?
         </p>
+        <div id="status-modal-error" class="hidden p-3 rounded-lg bg-red-50 dark:bg-red-950/30 border border-red-200 dark:border-red-900/60 text-[11px] text-red-700 dark:text-red-300 leading-relaxed" role="alert"></div>
         <div class="p-3 rounded-lg bg-[#f1f5f9] dark:bg-[#111a2e] text-[11px] font-mono text-[#64748b]">
-          Note: In accordance with academic governance, accounts are suspended rather than permanently deleted to preserve audit trails.
+          Demo only: accounts are never deleted here. Status changes are temporary, in-memory and not backed by real authorization.
         </div>
       </div>
       <div class="admin-modal-footer">

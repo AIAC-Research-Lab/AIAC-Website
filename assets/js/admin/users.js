@@ -3,27 +3,58 @@
  * AIAC Research Centre - User Management Controller
  * Phase 4 Member 2 Module: Search, Filtering, Sorting, Pagination & Modals
  * ============================================================================
- * 
+ *
  * PURPOSE:
- * Manages the User Management interface for the AIAC Admin Portal:
- * - Dynamic calculation of user summary statistics (Total, Active, Pending, Inactive)
- * - In-memory user table search, multi-column filtering, and sorting
- * - Pagination controls
- * - Modal workflows: View User Details, Edit User, Change Role, Add User
- * - Status activation/deactivation confirmation flow
- * - Seamless integration with Phase 1 AIAC_MOCK_DATA store
+ * Frontend-only User Management for the AIAC Admin Portal. Works on a deep
+ * copy of the FICTIONAL demo users from AIAC_MOCK_DATA.getUsers().
+ *
+ * IMPORTANT - SECURITY NOTICE:
+ * - Everything here is an in-memory DEMO. Nothing is persisted, sent to a
+ *   server, or stored in localStorage / sessionStorage. Reloading the page
+ *   restores the original mock data.
+ * - Safeguards such as "cannot demote yourself" and "cannot remove the last
+ *   active Admin" are USER-EXPERIENCE aids only. Client-side JavaScript can be
+ *   bypassed by anyone, so they are NOT authorization. Real permission
+ *   enforcement must be implemented by the shared backend.
  * ============================================================================
  */
 
 (function () {
   'use strict';
 
-  // 1. In-Memory User State (Initialized from Phase 1 Mock Data Store)
+  // ---------------------------------------------------------------------------
+  // 1. Constants & In-Memory State
+  // ---------------------------------------------------------------------------
+
+  // Demo-only stand-in for "the signed-in admin". There is no real session.
+  var DEMO_ACTING_ADMIN_ID = 'usr-002';
+
+  var VALID_ROLES = ['Admin', 'Faculty', 'Pod Lead', 'Scholar', 'Student'];
+  var STATUS_LABELS = {
+    active: 'Active',
+    pending: 'Pending',
+    inactive: 'Inactive',
+    suspended: 'Suspended'
+  };
+  var CATEGORY_LABELS = {
+    student_applicant: 'Student Applicant',
+    research_applicant: 'Research Applicant'
+  };
+
+  // Status action definitions: which resulting status each action produces.
+  var STATUS_ACTIONS = {
+    approve: { from: ['pending'], to: 'active', title: 'Approve Pending User', verb: 'approve', confirm: 'Approve' },
+    deactivate: { from: ['active'], to: 'inactive', title: 'Deactivate Account', verb: 'deactivate', confirm: 'Deactivate' },
+    suspend: { from: ['active'], to: 'suspended', title: 'Suspend Account', verb: 'suspend', confirm: 'Suspend' },
+    activate: { from: ['inactive', 'suspended'], to: 'active', title: 'Activate Account', verb: 'activate', confirm: 'Activate' }
+  };
+
   var usersState = [];
   var currentFilteredUsers = [];
-  var selectedUserForModal = null;
+  var pendingStatusAction = null; // { userId, action }
+  var modalOpener = null; // { el, action, id } used to restore focus
+  var demoIdCounter = 0;
 
-  // 2. Query, Filter, Sort & Pagination Settings
   var settings = {
     searchQuery: '',
     roleFilter: 'all',
@@ -34,26 +65,32 @@
   };
 
   document.addEventListener('DOMContentLoaded', function () {
-    // Check if AIAC_MOCK_DATA is loaded
     if (typeof window.AIAC_MOCK_DATA === 'undefined') {
       console.error('[AIAC User Management] AIAC_MOCK_DATA engine not found. Ensure admin-mock-data.js is loaded.');
       return;
     }
 
-    // Load initial users
     usersState = window.AIAC_MOCK_DATA.getUsers();
 
-    // Initialize UI components and listeners
+    var actingEl = document.getElementById('demo-acting-admin');
+    var acting = findUserById(DEMO_ACTING_ADMIN_ID);
+    if (actingEl) {
+      actingEl.textContent = acting ? acting.full_name + ' (' + acting.id + ')' : 'none';
+    }
+
     initEventListeners();
     applyFiltersAndRender();
   });
 
-  /**
-   * 3. Event Listeners Initializer
-   */
+  // ---------------------------------------------------------------------------
+  // 2. Event Listeners
+  // ---------------------------------------------------------------------------
   function initEventListeners() {
-    // Search input listener (debounced for smoothness)
     var searchInput = document.getElementById('user-search-input');
+    var roleFilter = document.getElementById('role-filter');
+    var statusFilter = document.getElementById('status-filter');
+    var sortSelect = document.getElementById('sort-select');
+
     if (searchInput) {
       searchInput.addEventListener('input', function (e) {
         settings.searchQuery = e.target.value.trim().toLowerCase();
@@ -61,9 +98,6 @@
         applyFiltersAndRender();
       });
     }
-
-    // Role filter dropdown
-    var roleFilter = document.getElementById('role-filter');
     if (roleFilter) {
       roleFilter.addEventListener('change', function (e) {
         settings.roleFilter = e.target.value;
@@ -71,9 +105,6 @@
         applyFiltersAndRender();
       });
     }
-
-    // Status filter dropdown
-    var statusFilter = document.getElementById('status-filter');
     if (statusFilter) {
       statusFilter.addEventListener('change', function (e) {
         settings.statusFilter = e.target.value;
@@ -81,19 +112,12 @@
         applyFiltersAndRender();
       });
     }
-
-    // Sort selector dropdown
-    var sortSelect = document.getElementById('sort-select');
     if (sortSelect) {
       sortSelect.addEventListener('change', function (e) {
         settings.sortBy = e.target.value;
         applyFiltersAndRender();
       });
     }
-
-    // Reset filters buttons
-    var clearFiltersBtn = document.getElementById('clear-filters-btn');
-    var emptyResetBtn = document.getElementById('empty-reset-btn');
 
     function resetFilters() {
       settings.searchQuery = '';
@@ -110,685 +134,775 @@
       applyFiltersAndRender();
     }
 
+    var clearFiltersBtn = document.getElementById('clear-filters-btn');
+    var emptyResetBtn = document.getElementById('empty-reset-btn');
     if (clearFiltersBtn) clearFiltersBtn.addEventListener('click', resetFilters);
     if (emptyResetBtn) emptyResetBtn.addEventListener('click', resetFilters);
 
-    // Modal close buttons (universal)
-    var closeButtons = document.querySelectorAll('.close-modal-btn');
-    closeButtons.forEach(function (btn) {
+    // Row / card actions (event delegation; works for table and mobile cards)
+    ['users-table-body', 'users-card-list'].forEach(function (id) {
+      var container = document.getElementById(id);
+      if (!container) return;
+      container.addEventListener('click', function (e) {
+        var btn = e.target.closest('[data-action]');
+        if (!btn || !container.contains(btn)) return;
+        handleRowAction(btn);
+      });
+    });
+
+    // Modal close buttons
+    document.querySelectorAll('.close-modal-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var modalId = btn.getAttribute('data-modal');
-        if (modalId) {
-          closeModal(modalId);
-        }
+        if (modalId) closeModal(modalId);
       });
     });
 
-    // Close modal on backdrop click
-    var modalBackdrops = document.querySelectorAll('.admin-modal-backdrop');
-    modalBackdrops.forEach(function (backdrop) {
+    // Backdrop click (only when the press AND release both happen on the backdrop)
+    document.querySelectorAll('.admin-modal-backdrop').forEach(function (backdrop) {
+      var pressedOnBackdrop = false;
+      backdrop.addEventListener('mousedown', function (e) {
+        pressedOnBackdrop = e.target === backdrop;
+      });
       backdrop.addEventListener('click', function (e) {
-        if (e.target === backdrop) {
-          backdrop.classList.remove('open');
-        }
+        if (e.target === backdrop && pressedOnBackdrop) closeModal(backdrop.id);
+        pressedOnBackdrop = false;
       });
     });
 
-    // Close modal on Escape key
+    // Keyboard: Escape closes the open modal; Tab is kept inside it
     document.addEventListener('keydown', function (e) {
+      var open = getOpenModals();
+      if (!open.length) return;
+      var top = open[open.length - 1];
+
       if (e.key === 'Escape') {
-        modalBackdrops.forEach(function (backdrop) {
-          backdrop.classList.remove('open');
-        });
+        e.preventDefault();
+        closeModal(top.id);
+        return;
+      }
+      if (e.key === 'Tab') {
+        trapFocus(e, top);
       }
     });
 
-    // Open Add User Modal Button
     var openAddUserBtn = document.getElementById('open-add-user-btn');
     if (openAddUserBtn) {
       openAddUserBtn.addEventListener('click', function () {
-        openModal('add-user-modal');
+        resetAddUserForm();
+        openModal('add-user-modal', { el: openAddUserBtn });
       });
     }
 
-    // Add User Form Submission
     var addUserForm = document.getElementById('add-user-form');
-    if (addUserForm) {
-      addUserForm.addEventListener('submit', handleAddUser);
-    }
+    if (addUserForm) addUserForm.addEventListener('submit', handleAddUser);
 
-    // Edit User Form Submission
     var editUserForm = document.getElementById('edit-user-form');
-    if (editUserForm) {
-      editUserForm.addEventListener('submit', handleEditUser);
-    }
+    if (editUserForm) editUserForm.addEventListener('submit', handleEditUser);
 
-    // Change Role Form Submission
     var changeRoleForm = document.getElementById('change-role-form');
     if (changeRoleForm) {
       changeRoleForm.addEventListener('submit', handleChangeRole);
-
-      // Listen to radio changes to preview permissions live
-      var roleRadios = changeRoleForm.querySelectorAll('input[name="assigned_role"]');
-      roleRadios.forEach(function (radio) {
+      changeRoleForm.querySelectorAll('input[name="assigned_role"]').forEach(function (radio) {
         radio.addEventListener('change', function () {
           renderRolePermissionsPreview(radio.value);
+          updateRoleBlockState();
         });
       });
     }
 
-    // Status Confirmation Button
     var confirmStatusBtn = document.getElementById('confirm-status-btn');
-    if (confirmStatusBtn) {
-      confirmStatusBtn.addEventListener('click', handleToggleStatus);
-    }
+    if (confirmStatusBtn) confirmStatusBtn.addEventListener('click', handleConfirmStatus);
   }
 
-  /**
-   * 4. Summary Statistics Calculator (Dynamically evaluated from in-memory state)
-   */
-  function updateSummaryCards() {
-    var total = usersState.length;
-    var active = 0;
-    var pending = 0;
-    var inactive = 0;
+  function handleRowAction(btn) {
+    var action = btn.getAttribute('data-action');
+    var id = btn.getAttribute('data-id');
+    var opener = { el: btn, action: action, id: id };
 
+    if (action === 'view') openViewModal(id, opener);
+    else if (action === 'edit') openEditModal(id, opener);
+    else if (action === 'role') openChangeRoleModal(id, opener);
+    else if (STATUS_ACTIONS[action]) openStatusConfirmModal(id, action, opener);
+  }
+
+  // ---------------------------------------------------------------------------
+  // 3. Summary Statistics (each status counted separately)
+  // ---------------------------------------------------------------------------
+  function updateSummaryCards() {
+    var counts = { active: 0, pending: 0, inactive: 0, suspended: 0 };
     usersState.forEach(function (user) {
-      if (user.status === 'active') {
-        active++;
-      } else if (user.status === 'pending') {
-        pending++;
-      } else if (user.status === 'suspended' || user.status === 'inactive') {
-        inactive++;
-      }
+      if (counts.hasOwnProperty(user.status)) counts[user.status]++;
     });
 
-    var totalEl = document.getElementById('stat-total-users');
-    var activeEl = document.getElementById('stat-active-users');
-    var pendingEl = document.getElementById('stat-pending-users');
-    var inactiveEl = document.getElementById('stat-inactive-users');
-
-    if (totalEl) totalEl.textContent = total;
-    if (activeEl) activeEl.textContent = active;
-    if (pendingEl) pendingEl.textContent = pending;
-    if (inactiveEl) inactiveEl.textContent = inactive;
+    setText('stat-total-users', usersState.length);
+    setText('stat-active-users', counts.active);
+    setText('stat-pending-users', counts.pending);
+    setText('stat-inactive-users', counts.inactive);
+    setText('stat-suspended-users', counts.suspended);
   }
 
-  /**
-   * 5. Filters, Search & Sort Pipeline
-   */
+  // ---------------------------------------------------------------------------
+  // 4. Filters, Search & Sort
+  // ---------------------------------------------------------------------------
   function applyFiltersAndRender() {
     updateSummaryCards();
 
-    // A. Filter by search query
+    var q = settings.searchQuery;
     var filtered = usersState.filter(function (user) {
-      if (!settings.searchQuery) return true;
-      var q = settings.searchQuery;
-      var matchName = user.full_name && user.full_name.toLowerCase().indexOf(q) !== -1;
-      var matchEmail = user.email && user.email.toLowerCase().indexOf(q) !== -1;
-      var matchUsn = user.usn_or_employee_id && user.usn_or_employee_id.toLowerCase().indexOf(q) !== -1;
-      var matchId = user.id && user.id.toLowerCase().indexOf(q) !== -1;
-      return matchName || matchEmail || matchUsn || matchId;
+      if (settings.roleFilter !== 'all' && user.role !== settings.roleFilter) return false;
+      if (settings.statusFilter !== 'all' && user.status !== settings.statusFilter) return false;
+      if (!q) return true;
+      return (
+        containsText(user.full_name, q) ||
+        containsText(user.email, q) ||
+        containsText(user.usn_or_employee_id, q) ||
+        containsText(user.id, q)
+      );
     });
 
-    // B. Filter by Role
-    if (settings.roleFilter !== 'all') {
-      filtered = filtered.filter(function (user) {
-        return user.role === settings.roleFilter;
-      });
-    }
-
-    // C. Filter by Status
-    if (settings.statusFilter !== 'all') {
-      filtered = filtered.filter(function (user) {
-        if (settings.statusFilter === 'suspended') {
-          return user.status === 'suspended' || user.status === 'inactive';
-        }
-        return user.status === settings.statusFilter;
-      });
-    }
-
-    // D. Sort
     filtered.sort(function (a, b) {
-      if (settings.sortBy === 'name-asc') {
-        return (a.full_name || '').localeCompare(b.full_name || '');
-      } else if (settings.sortBy === 'name-desc') {
-        return (b.full_name || '').localeCompare(a.full_name || '');
-      } else if (settings.sortBy === 'date-asc') {
-        return new Date(a.created_at) - new Date(b.created_at);
-      } else {
-        // Default: date-desc
-        return new Date(b.created_at) - new Date(a.created_at);
-      }
+      if (settings.sortBy === 'name-asc') return (a.full_name || '').localeCompare(b.full_name || '');
+      if (settings.sortBy === 'name-desc') return (b.full_name || '').localeCompare(a.full_name || '');
+      if (settings.sortBy === 'date-asc') return new Date(a.created_at) - new Date(b.created_at);
+      return new Date(b.created_at) - new Date(a.created_at);
     });
 
     currentFilteredUsers = filtered;
 
-    // Check bounds for current page
     var totalPages = Math.ceil(currentFilteredUsers.length / settings.pageSize) || 1;
-    if (settings.currentPage > totalPages) {
-      settings.currentPage = totalPages;
-    }
+    if (settings.currentPage > totalPages) settings.currentPage = totalPages;
 
-    renderTable();
+    renderUsers();
     renderPagination();
   }
 
-  /**
-   * 6. Table Renderer
-   */
-  function renderTable() {
-    var tableBody = document.getElementById('users-table-body');
-    var emptyState = document.getElementById('table-empty-state');
-    if (!tableBody) return;
+  function containsText(value, query) {
+    return !!value && String(value).toLowerCase().indexOf(query) !== -1;
+  }
 
-    if (currentFilteredUsers.length === 0) {
-      tableBody.innerHTML = '';
+  // ---------------------------------------------------------------------------
+  // 5. Renderers (table for md+, cards for mobile). All values are escaped.
+  // ---------------------------------------------------------------------------
+  function renderUsers() {
+    var tableBody = document.getElementById('users-table-body');
+    var cardList = document.getElementById('users-card-list');
+    var emptyState = document.getElementById('table-empty-state');
+
+    if (!currentFilteredUsers.length) {
+      if (tableBody) tableBody.innerHTML = '';
+      if (cardList) cardList.innerHTML = '';
       if (emptyState) emptyState.classList.remove('hidden');
       return;
     }
-
     if (emptyState) emptyState.classList.add('hidden');
 
-    // Slice for pagination
-    var startIndex = (settings.currentPage - 1) * settings.pageSize;
-    var pageUsers = currentFilteredUsers.slice(startIndex, startIndex + settings.pageSize);
+    var start = (settings.currentPage - 1) * settings.pageSize;
+    var pageUsers = currentFilteredUsers.slice(start, start + settings.pageSize);
 
-    tableBody.innerHTML = pageUsers.map(function (user) {
-      var initials = getInitials(user.full_name);
-      var roleBadge = getRoleBadgeHtml(user.role);
-      var statusBadge = getStatusBadgeHtml(user.status);
-      var formattedDate = formatDate(user.created_at);
-      var isSuspended = user.status === 'suspended' || user.status === 'inactive';
+    if (tableBody) tableBody.innerHTML = pageUsers.map(renderTableRow).join('');
+    if (cardList) cardList.innerHTML = pageUsers.map(renderUserCard).join('');
+  }
 
-      return (
-        '<tr data-user-id="' + user.id + '">' +
-          // User ID
-          '<td class="font-mono text-[11px] text-[#64748b] dark:text-[#94a3b8] font-medium">' +
-            user.id +
-          '</td>' +
-
-          // Full Name & Email
-          '<td>' +
-            '<div class="flex items-center gap-3">' +
-              '<div class="w-8 h-8 rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center flex-shrink-0 border border-blue-200 dark:border-blue-900/60">' +
-                initials +
-              '</div>' +
-              '<div class="min-w-0">' +
-                '<div class="font-medium text-xs text-[#091124] dark:text-white truncate">' +
-                  escapeHtml(user.full_name) +
-                '</div>' +
-                '<div class="text-[11px] font-mono text-[#64748b] dark:text-[#94a3b8] truncate">' +
-                  escapeHtml(user.email) +
-                '</div>' +
-              '</div>' +
+  function renderTableRow(user) {
+    return (
+      '<tr data-user-id="' + escapeHtml(user.id) + '">' +
+        '<td class="hidden lg:table-cell font-mono text-[11px] text-[#64748b] dark:text-[#94a3b8] font-medium">' +
+          escapeHtml(user.id) +
+        '</td>' +
+        '<td>' +
+          '<div class="flex items-center gap-3">' +
+            avatarHtml(user.full_name, 'w-8 h-8') +
+            '<div class="min-w-0">' +
+              '<div class="font-medium text-xs text-[#091124] dark:text-white truncate max-w-[220px]">' + escapeHtml(user.full_name) + '</div>' +
+              '<div class="text-[11px] font-mono text-[#64748b] dark:text-[#94a3b8] truncate max-w-[220px]">' + escapeHtml(user.email) + '</div>' +
             '</div>' +
-          '</td>' +
+          '</div>' +
+        '</td>' +
+        '<td>' + getRoleBadgeHtml(user.role) + '</td>' +
+        '<td class="text-xs text-[#64748b] dark:text-[#94a3b8]">' + deptPodHtml(user) + '</td>' +
+        '<td>' + getStatusBadgeHtml(user.status) + '</td>' +
+        '<td class="hidden lg:table-cell text-xs font-mono text-[#64748b] dark:text-[#94a3b8] whitespace-nowrap">' + escapeHtml(formatDate(user.created_at)) + '</td>' +
+        '<td class="text-right"><div class="inline-flex items-center gap-1 flex-wrap justify-end">' + renderActionButtons(user) + '</div></td>' +
+      '</tr>'
+    );
+  }
 
-          // Role Badge
-          '<td>' +
-            roleBadge +
-          '</td>' +
-
-          // Department & Research Pod
-          '<td class="text-xs text-[#64748b] dark:text-[#94a3b8]">' +
-            '<div class="truncate max-w-[180px]" title="' + escapeHtml(user.pod || 'All Pods') + '">' +
-              escapeHtml(user.pod || 'All Pods') +
+  function renderUserCard(user) {
+    return (
+      '<li class="p-4 space-y-3" data-user-id="' + escapeHtml(user.id) + '">' +
+        '<div class="flex items-start justify-between gap-3">' +
+          '<div class="flex items-center gap-3 min-w-0">' +
+            avatarHtml(user.full_name, 'w-9 h-9') +
+            '<div class="min-w-0">' +
+              '<div class="font-medium text-sm text-[#091124] dark:text-white truncate">' + escapeHtml(user.full_name) + '</div>' +
+              '<div class="text-[11px] font-mono text-[#64748b] dark:text-[#94a3b8] truncate">' + escapeHtml(user.email) + '</div>' +
             '</div>' +
-          '</td>' +
+          '</div>' +
+          '<div class="flex-shrink-0">' + getStatusBadgeHtml(user.status) + '</div>' +
+        '</div>' +
+        '<div class="flex flex-wrap items-center gap-2">' +
+          getRoleBadgeHtml(user.role) +
+          '<span class="font-mono text-[10px] text-[#64748b] dark:text-[#94a3b8]">' + escapeHtml(user.id) + '</span>' +
+        '</div>' +
+        '<div class="text-xs text-[#64748b] dark:text-[#94a3b8]">' + deptPodHtml(user) + '</div>' +
+        '<div class="flex flex-wrap items-center gap-1.5">' + renderActionButtons(user) + '</div>' +
+      '</li>'
+    );
+  }
 
-          // Status Badge
-          '<td>' +
-            statusBadge +
-          '</td>' +
+  function avatarHtml(name, sizeClasses) {
+    return (
+      '<div class="' + sizeClasses + ' rounded-full bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 font-mono text-xs font-bold flex items-center justify-center flex-shrink-0 border border-blue-200 dark:border-blue-900/60" aria-hidden="true">' +
+        escapeHtml(getInitials(name)) +
+      '</div>'
+    );
+  }
 
-          // Registration Date
-          '<td class="text-xs font-mono text-[#64748b] dark:text-[#94a3b8] whitespace-nowrap">' +
-            formattedDate +
-          '</td>' +
+  function deptPodHtml(user) {
+    return (
+      '<div class="truncate max-w-[200px]" title="' + escapeHtml(user.department || '') + '">' + escapeHtml(user.department || 'Department not set') + '</div>' +
+      '<div class="truncate max-w-[200px] text-[11px] font-mono" title="' + escapeHtml(user.pod || '') + '">' + escapeHtml(user.pod || 'All Pods / Cross-Lab') + '</div>'
+    );
+  }
 
-          // Row Actions
-          '<td class="text-right">' +
-            '<div class="inline-flex items-center gap-1">' +
-              // View Button
-              '<button type="button" class="btn-action-view admin-btn-icon" data-id="' + user.id + '" title="View complete details">' +
-                '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>' +
-              '</button>' +
+  var ICONS = {
+    view: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"/><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/>',
+    edit: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/>',
+    role: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/>',
+    approve: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M5 13l4 4L19 7"/>',
+    activate: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+    deactivate: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 9v6m4-6v6m7-3a9 9 0 11-18 0 9 9 0 0118 0z"/>',
+    suspend: '<path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/>'
+  };
 
-              // Edit Button
-              '<button type="button" class="btn-action-edit admin-btn-icon" data-id="' + user.id + '" title="Edit user profile">' +
-                '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z"/></svg>' +
-              '</button>' +
+  var ACTION_COLORS = {
+    approve: 'text-emerald-600',
+    activate: 'text-emerald-600',
+    deactivate: 'text-slate-500',
+    suspend: 'text-red-500',
+    role: 'text-purple-600 dark:text-purple-400'
+  };
 
-              // Change Role Button
-              '<button type="button" class="btn-action-role admin-btn-icon" data-id="' + user.id + '" title="Manage account role">' +
-                '<svg class="w-3.5 h-3.5 text-purple-600 dark:text-purple-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>' +
-              '</button>' +
-
-              // Status Toggle Button (Activate/Deactivate)
-              '<button type="button" class="btn-action-status admin-btn-icon ' + (isSuspended ? 'text-emerald-600' : 'text-red-500') + '" data-id="' + user.id + '" title="' + (isSuspended ? 'Activate account' : 'Deactivate account') + '">' +
-                (isSuspended
-                  ? '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 12l2 2 4-4m6 2a9 9 0 11-18 0 9 9 0 0118 0z"/></svg>'
-                  : '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M18.364 18.364A9 9 0 005.636 5.636m12.728 12.728A9 9 0 015.636 5.636m12.728 12.728L5.636 5.636"/></svg>') +
-              '</button>' +
-            '</div>' +
-          '</td>' +
-        '</tr>'
-      );
-    }).join('');
-
-    // Attach row action listeners
-    attachRowActionListeners();
+  function actionButtonHtml(action, user, label) {
+    var name = user.full_name || 'user';
+    var aria = label + ' - ' + name;
+    return (
+      '<button type="button" class="admin-btn-icon ' + (ACTION_COLORS[action] || '') + '" data-action="' + action + '" data-id="' + escapeHtml(user.id) + '" ' +
+        'title="' + escapeHtml(label) + '" aria-label="' + escapeHtml(aria) + '">' +
+        '<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24" aria-hidden="true">' + ICONS[action] + '</svg>' +
+      '</button>'
+    );
   }
 
   /**
-   * 7. Pagination Renderer
+   * Which actions are offered depends on status. Pending users can only be
+   * viewed, edited or approved (no role change, no suspend/deactivate).
    */
+  function renderActionButtons(user) {
+    var html = actionButtonHtml('view', user, 'View details') + actionButtonHtml('edit', user, 'Edit profile');
+
+    if (user.status !== 'pending') {
+      html += actionButtonHtml('role', user, 'Change role');
+    }
+    if (user.status === 'pending') {
+      html += actionButtonHtml('approve', user, 'Approve account');
+    } else if (user.status === 'active') {
+      html += actionButtonHtml('deactivate', user, 'Deactivate account');
+      html += actionButtonHtml('suspend', user, 'Suspend account');
+    } else if (user.status === 'inactive') {
+      html += actionButtonHtml('activate', user, 'Activate account');
+    } else if (user.status === 'suspended') {
+      html += actionButtonHtml('activate', user, 'Reinstate account');
+    }
+    return html;
+  }
+
+  // ---------------------------------------------------------------------------
+  // 6. Pagination
+  // ---------------------------------------------------------------------------
   function renderPagination() {
-    var paginationInfo = document.getElementById('pagination-info');
-    var paginationControls = document.getElementById('pagination-controls');
-    if (!paginationInfo || !paginationControls) return;
+    var info = document.getElementById('pagination-info');
+    var controls = document.getElementById('pagination-controls');
+    if (!info || !controls) return;
 
     var total = currentFilteredUsers.length;
     var totalPages = Math.ceil(total / settings.pageSize) || 1;
 
     if (total === 0) {
-      paginationInfo.textContent = '0 records found';
-      paginationControls.innerHTML = '';
+      info.textContent = '0 records found';
+      controls.innerHTML = '';
       return;
     }
 
     var start = (settings.currentPage - 1) * settings.pageSize + 1;
     var end = Math.min(settings.currentPage * settings.pageSize, total);
+    info.textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' users';
 
-    paginationInfo.textContent = 'Showing ' + start + ' to ' + end + ' of ' + total + ' users';
+    var html = '<button type="button" class="admin-pagination-btn" id="page-prev-btn" ' + (settings.currentPage === 1 ? 'disabled' : '') + ' aria-label="Previous page">‹</button>';
 
-    var html = '';
-
-    // Previous Button
-    html += '<button type="button" class="admin-pagination-btn" id="page-prev-btn" ' + (settings.currentPage === 1 ? 'disabled' : '') + ' aria-label="Previous page">‹</button>';
-
-    // Numeric Buttons
     for (var i = 1; i <= totalPages; i++) {
-      if (
-        i === 1 ||
-        i === totalPages ||
-        (i >= settings.currentPage - 1 && i <= settings.currentPage + 1)
-      ) {
-        html += '<button type="button" class="admin-pagination-btn page-num-btn ' + (i === settings.currentPage ? 'active' : '') + '" data-page="' + i + '">' + i + '</button>';
-      } else if (
-        i === settings.currentPage - 2 ||
-        i === settings.currentPage + 2
-      ) {
-        html += '<span class="px-1 text-xs text-[#64748b]">…</span>';
+      if (i === 1 || i === totalPages || (i >= settings.currentPage - 1 && i <= settings.currentPage + 1)) {
+        html += '<button type="button" class="admin-pagination-btn page-num-btn ' + (i === settings.currentPage ? 'active' : '') + '" data-page="' + i + '" aria-label="Page ' + i + '"' + (i === settings.currentPage ? ' aria-current="page"' : '') + '>' + i + '</button>';
+      } else if (i === settings.currentPage - 2 || i === settings.currentPage + 2) {
+        html += '<span class="px-1 text-xs text-[#64748b]" aria-hidden="true">…</span>';
       }
     }
 
-    // Next Button
     html += '<button type="button" class="admin-pagination-btn" id="page-next-btn" ' + (settings.currentPage === totalPages ? 'disabled' : '') + ' aria-label="Next page">›</button>';
+    controls.innerHTML = html;
 
-    paginationControls.innerHTML = html;
+    function goTo(page) {
+      settings.currentPage = page;
+      renderUsers();
+      renderPagination();
+    }
 
-    // Attach pagination listeners
     var prevBtn = document.getElementById('page-prev-btn');
     var nextBtn = document.getElementById('page-next-btn');
+    if (prevBtn) prevBtn.addEventListener('click', function () { if (settings.currentPage > 1) goTo(settings.currentPage - 1); });
+    if (nextBtn) nextBtn.addEventListener('click', function () { if (settings.currentPage < totalPages) goTo(settings.currentPage + 1); });
 
-    if (prevBtn) {
-      prevBtn.addEventListener('click', function () {
-        if (settings.currentPage > 1) {
-          settings.currentPage--;
-          renderTable();
-          renderPagination();
-        }
-      });
-    }
-
-    if (nextBtn) {
-      nextBtn.addEventListener('click', function () {
-        if (settings.currentPage < totalPages) {
-          settings.currentPage++;
-          renderTable();
-          renderPagination();
-        }
-      });
-    }
-
-    var numButtons = paginationControls.querySelectorAll('.page-num-btn');
-    numButtons.forEach(function (btn) {
+    controls.querySelectorAll('.page-num-btn').forEach(function (btn) {
       btn.addEventListener('click', function () {
         var page = parseInt(btn.getAttribute('data-page'), 10);
-        if (page && page !== settings.currentPage) {
-          settings.currentPage = page;
-          renderTable();
-          renderPagination();
-        }
+        if (page && page !== settings.currentPage) goTo(page);
       });
     });
   }
 
-  /**
-   * 8. Row Action Listeners
-   */
-  function attachRowActionListeners() {
-    // View Details
-    document.querySelectorAll('.btn-action-view').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var id = btn.getAttribute('data-id');
-        openViewModal(id);
-      });
-    });
-
-    // Edit Profile
-    document.querySelectorAll('.btn-action-edit').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var id = btn.getAttribute('data-id');
-        openEditModal(id);
-      });
-    });
-
-    // Change Role
-    document.querySelectorAll('.btn-action-role').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var id = btn.getAttribute('data-id');
-        openChangeRoleModal(id);
-      });
-    });
-
-    // Toggle Status
-    document.querySelectorAll('.btn-action-status').forEach(function (btn) {
-      btn.addEventListener('click', function () {
-        var id = btn.getAttribute('data-id');
-        openStatusConfirmModal(id);
-      });
-    });
+  // ---------------------------------------------------------------------------
+  // 7. Demo-only UX safeguards (NOT security - see file header)
+  // ---------------------------------------------------------------------------
+  function countActiveAdmins() {
+    return usersState.filter(function (u) { return u.role === 'Admin' && u.status === 'active'; }).length;
   }
 
-  /**
-   * 9. Modal Handlers
-   */
+  function isLastActiveAdmin(user) {
+    return user.role === 'Admin' && user.status === 'active' && countActiveAdmins() <= 1;
+  }
 
-  // A. View User Modal
-  function openViewModal(userId) {
+  /** Returns a human-readable reason if the status action should be blocked, else ''. */
+  function getStatusBlockReason(user, action) {
+    var def = STATUS_ACTIONS[action];
+    if (!def || def.from.indexOf(user.status) === -1) {
+      return 'This action is not available for an account with status "' + (STATUS_LABELS[user.status] || user.status) + '".';
+    }
+    if (action === 'deactivate' || action === 'suspend') {
+      if (user.id === DEMO_ACTING_ADMIN_ID) {
+        return 'Blocked: you cannot ' + def.verb + ' your own account. Ask another administrator to do this.';
+      }
+      if (isLastActiveAdmin(user)) {
+        return 'Blocked: this is the last remaining active Admin. At least one active Admin account must stay available.';
+      }
+    }
+    return '';
+  }
+
+  /** Returns a human-readable reason if the role change should be blocked, else ''. */
+  function getRoleBlockReason(user, newRole) {
+    if (user.status === 'pending') {
+      return 'Blocked: pending users must be approved before their role can be changed.';
+    }
+    if (VALID_ROLES.indexOf(newRole) === -1) {
+      return 'Blocked: "' + newRole + '" is not a supported role.';
+    }
+    if (user.role === 'Admin' && newRole !== 'Admin') {
+      if (user.id === DEMO_ACTING_ADMIN_ID) {
+        return 'Blocked: you cannot demote your own Admin account. Ask another administrator to change your role.';
+      }
+      if (isLastActiveAdmin(user)) {
+        return 'Blocked: this is the last remaining active Admin and cannot be demoted. At least one active Admin account must stay available.';
+      }
+    }
+    return '';
+  }
+
+  // ---------------------------------------------------------------------------
+  // 8. Modals (focus handling, scroll lock, Escape / backdrop)
+  // ---------------------------------------------------------------------------
+  function getOpenModals() {
+    return Array.prototype.slice.call(document.querySelectorAll('.admin-modal-backdrop.open'));
+  }
+
+  function openModal(modalId, opener) {
+    var modal = document.getElementById(modalId);
+    if (!modal) return;
+
+    modalOpener = opener || { el: document.activeElement };
+    modal.classList.add('open');
+    modal.setAttribute('aria-hidden', 'false');
+    document.body.style.overflow = 'hidden';
+
+    var target =
+      modal.querySelector('input[type="radio"]:checked') ||
+      modal.querySelector('input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])') ||
+      modal.querySelector('.admin-modal-footer button:not([disabled])') ||
+      modal.querySelector('button:not([disabled])');
+    if (target) target.focus();
+  }
+
+  function closeModal(modalId) {
+    var modal = document.getElementById(modalId);
+    if (!modal) return;
+
+    modal.classList.remove('open');
+    modal.setAttribute('aria-hidden', 'true');
+    // Always release the scroll lock once no modal remains open
+    if (!getOpenModals().length) document.body.style.overflow = '';
+
+    if (modalId === 'status-confirm-modal') pendingStatusAction = null;
+    restoreFocus();
+  }
+
+  function restoreFocus() {
+    var opener = modalOpener;
+    modalOpener = null;
+    var target = null;
+
+    if (opener && opener.action && opener.id) {
+      var matches = document.querySelectorAll('[data-action="' + opener.action + '"][data-id="' + cssEscape(opener.id) + '"]');
+      for (var i = 0; i < matches.length; i++) {
+        if (matches[i].offsetParent !== null) { target = matches[i]; break; }
+      }
+    }
+    if (!target && opener && opener.el && opener.el.isConnected && opener.el.offsetParent !== null) {
+      target = opener.el;
+    }
+    if (!target) target = document.getElementById('user-search-input');
+    if (target && typeof target.focus === 'function') target.focus();
+  }
+
+  function trapFocus(e, modal) {
+    var focusables = Array.prototype.slice.call(
+      modal.querySelectorAll('a[href], button:not([disabled]), input:not([type="hidden"]):not([disabled]), select:not([disabled]), textarea:not([disabled])')
+    ).filter(function (el) { return el.offsetParent !== null; });
+    if (!focusables.length) return;
+
+    var first = focusables[0];
+    var last = focusables[focusables.length - 1];
+    if (e.shiftKey && document.activeElement === first) {
+      e.preventDefault();
+      last.focus();
+    } else if (!e.shiftKey && document.activeElement === last) {
+      e.preventDefault();
+      first.focus();
+    } else if (!modal.contains(document.activeElement)) {
+      e.preventDefault();
+      first.focus();
+    }
+  }
+
+  // A. View User Details
+  function openViewModal(userId, opener) {
     var user = findUserById(userId);
     if (!user) return;
 
-    var avatarEl = document.getElementById('view-user-avatar');
-    var nameEl = document.getElementById('view-user-name');
-    var emailEl = document.getElementById('view-user-email');
-    var idEl = document.getElementById('view-user-id');
-    var roleBadgeEl = document.getElementById('view-user-role-badge');
-    var statusBadgeEl = document.getElementById('view-user-status-badge');
-    var usnEl = document.getElementById('view-user-usn');
-    var dateEl = document.getElementById('view-user-date');
-    var podEl = document.getElementById('view-user-pod');
+    setText('view-user-avatar', getInitials(user.full_name));
+    setText('view-user-name', user.full_name);
+    setText('view-user-email', user.email);
+    setText('view-user-id', 'Account ID: ' + user.id);
+    setText('view-user-usn', user.usn_or_employee_id || 'Not provided');
+    setText('view-user-date', formatDateTime(user.created_at));
+    setText('view-user-dept', user.department || 'Not set');
+    setText('view-user-pod', user.pod || 'All Pods / Cross-Lab');
+
+    setHtml('view-user-role-badge', getRoleBadgeHtml(user.role));
+    setHtml('view-user-status-badge', getStatusBadgeHtml(user.status));
+
+    // Registration information (fictional demo data)
+    setText('view-user-category', CATEGORY_LABELS[user.account_category] || 'Not recorded (added by admin in demo)');
+    setText('view-user-interests', user.research_interests || 'None provided');
+    if (user.terms_accepted === true) {
+      setText('view-user-terms', 'Accepted' + (user.terms_accepted_at ? ' on ' + formatDate(user.terms_accepted_at) : ''));
+    } else {
+      setText('view-user-terms', 'Not recorded');
+    }
+
+    // Role information
+    var defs = window.AIAC_MOCK_DATA.getRoleDefinitions ? window.AIAC_MOCK_DATA.getRoleDefinitions() : {};
+    setText('view-user-role-desc', defs[user.role] ? defs[user.role].description : '');
+
     var permsEl = document.getElementById('view-user-permissions');
-
-    if (avatarEl) avatarEl.textContent = getInitials(user.full_name);
-    if (nameEl) nameEl.textContent = user.full_name;
-    if (emailEl) emailEl.textContent = user.email;
-    if (idEl) idEl.textContent = 'Account ID: ' + user.id;
-    if (roleBadgeEl) roleBadgeEl.innerHTML = getRoleBadgeHtml(user.role);
-    if (statusBadgeEl) statusBadgeEl.innerHTML = getStatusBadgeHtml(user.status);
-    if (usnEl) usnEl.textContent = user.usn_or_employee_id || 'Not Assigned';
-    if (dateEl) dateEl.textContent = new Date(user.created_at).toLocaleString();
-    if (podEl) podEl.textContent = user.pod || 'All Pods / Cross-Lab';
-
-    // Render permissions
     if (permsEl && window.AIAC_MOCK_DATA.getRolePermissions) {
-      var perms = window.AIAC_MOCK_DATA.getRolePermissions(user.role);
-      permsEl.innerHTML = perms.map(function (p) {
+      permsEl.innerHTML = window.AIAC_MOCK_DATA.getRolePermissions(user.role).map(function (p) {
         return '<span class="px-2 py-0.5 rounded bg-[#f1f5f9] dark:bg-[#111a2e] text-[#475569] dark:text-[#94a3b8] border border-[#e2e8f0] dark:border-[#1e293b]">' + escapeHtml(p) + '</span>';
       }).join('');
     }
 
-    openModal('view-user-modal');
+    openModal('view-user-modal', opener);
   }
 
-  // B. Edit User Modal
-  function openEditModal(userId) {
+  // B. Edit User
+  function openEditModal(userId, opener) {
     var user = findUserById(userId);
     if (!user) return;
 
-    selectedUserForModal = user;
+    setValue('edit-user-id', user.id);
+    setValue('edit-user-name', user.full_name || '');
+    setValue('edit-user-email', user.email || '');
+    setValue('edit-user-usn', user.usn_or_employee_id || '');
+    setValue('edit-user-dept', user.department || '');
+    setValue('edit-user-pod', user.pod || 'All Pods / Cross-Lab');
 
-    var idField = document.getElementById('edit-user-id');
-    var nameField = document.getElementById('edit-user-name');
-    var emailField = document.getElementById('edit-user-email');
-    var usnField = document.getElementById('edit-user-usn');
-    var podField = document.getElementById('edit-user-pod');
-
-    if (idField) idField.value = user.id;
-    if (nameField) nameField.value = user.full_name || '';
-    if (emailField) emailField.value = user.email || '';
-    if (usnField) usnField.value = user.usn_or_employee_id || '';
-    if (podField) podField.value = user.pod || 'All Pods / Cross-Lab';
-
-    clearError('edit-user-name');
-    clearError('edit-user-email');
-
-    openModal('edit-user-modal');
+    ['edit-user-name', 'edit-user-email', 'edit-user-usn'].forEach(clearError);
+    openModal('edit-user-modal', opener);
   }
 
   function handleEditUser(e) {
     e.preventDefault();
-    if (!selectedUserForModal) return;
+    var user = findUserById(getValue('edit-user-id'));
+    if (!user) return;
 
-    var nameField = document.getElementById('edit-user-name');
-    var emailField = document.getElementById('edit-user-email');
-    var usnField = document.getElementById('edit-user-usn');
-    var podField = document.getElementById('edit-user-pod');
+    var name = getValue('edit-user-name').trim();
+    var email = getValue('edit-user-email').trim();
+    var usn = getValue('edit-user-usn').trim().toUpperCase();
+    var dept = getValue('edit-user-dept').trim();
+    var pod = getValue('edit-user-pod');
 
-    var name = nameField ? nameField.value.trim() : '';
-    var email = emailField ? emailField.value.trim() : '';
-    var usn = usnField ? usnField.value.trim().toUpperCase() : '';
-    var pod = podField ? podField.value : 'All Pods / Cross-Lab';
+    if (!validateUserFields('edit-user', name, email, usn, user.id)) return;
 
-    var isValid = true;
-    if (!name) {
-      setError('edit-user-name', 'Full name is required.');
-      isValid = false;
-    }
-    if (!email || !isValidEmail(email)) {
-      setError('edit-user-email', 'Valid institutional email is required.');
-      isValid = false;
-    }
+    // Only the editable profile fields are touched; role, status, id, created_at
+    // and the registration information are deliberately left unchanged.
+    user.full_name = name;
+    user.email = email;
+    user.usn_or_employee_id = usn;
+    user.department = dept;
+    user.pod = pod;
 
-    if (!isValid) return;
-
-    // Update in-memory user
-    selectedUserForModal.full_name = name;
-    selectedUserForModal.email = email;
-    selectedUserForModal.usn_or_employee_id = usn;
-    selectedUserForModal.pod = pod;
-
-    closeModal('edit-user-modal');
     applyFiltersAndRender();
-
-    if (window.showAdminToast) {
-      window.showAdminToast('User profile updated successfully.', '✓');
-    }
+    closeModal('edit-user-modal');
+    toast('Profile updated for ' + escapeHtml(user.full_name) + ' (demo, in-memory only).', '✓');
   }
 
-  // C. Change Role Modal
-  function openChangeRoleModal(userId) {
+  // C. Change Role
+  function openChangeRoleModal(userId, opener) {
     var user = findUserById(userId);
     if (!user) return;
 
-    selectedUserForModal = user;
-
-    var idField = document.getElementById('change-role-user-id');
-    var nameEl = document.getElementById('role-modal-user-name');
-    var emailEl = document.getElementById('role-modal-user-email');
-
-    if (idField) idField.value = user.id;
-    if (nameEl) nameEl.textContent = user.full_name;
-    if (emailEl) emailEl.textContent = user.email + ' (Current: ' + user.role + ')';
-
-    // Check matching radio button
-    var radio = document.querySelector('input[name="assigned_role"][value="' + user.role + '"]');
-    if (radio) {
-      radio.checked = true;
+    if (user.status === 'pending') {
+      toast('Approve ' + escapeHtml(user.full_name) + ' before changing their role.', '!');
+      return;
     }
 
+    setValue('change-role-user-id', user.id);
+    setText('role-modal-user-name', user.full_name);
+    setText('role-modal-user-email', user.email + ' (Current: ' + user.role + ')');
+
+    var radios = document.querySelectorAll('input[name="assigned_role"]');
+    radios.forEach(function (r) { r.checked = r.value === user.role; });
+
     renderRolePermissionsPreview(user.role);
-    openModal('change-role-modal');
+    updateRoleBlockState();
+    openModal('change-role-modal', opener);
   }
 
   function renderRolePermissionsPreview(roleName) {
     var previewEl = document.getElementById('role-preview-permissions');
     if (!previewEl || !window.AIAC_MOCK_DATA.getRolePermissions) return;
-
-    var perms = window.AIAC_MOCK_DATA.getRolePermissions(roleName);
-    previewEl.innerHTML = perms.map(function (p) {
+    previewEl.innerHTML = window.AIAC_MOCK_DATA.getRolePermissions(roleName).map(function (p) {
       return '<span class="px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-700 dark:text-blue-300 border border-blue-200 dark:border-blue-900/50">' + escapeHtml(p) + '</span>';
     }).join('');
   }
 
+  /** Shows why the selected role change is blocked and disables the submit button. */
+  function updateRoleBlockState() {
+    var user = findUserById(getValue('change-role-user-id'));
+    var selected = document.querySelector('input[name="assigned_role"]:checked');
+    var errorEl = document.getElementById('role-modal-error');
+    var submitBtn = document.querySelector('#change-role-form button[type="submit"]');
+    if (!user || !selected || !errorEl) return;
+
+    var reason = getRoleBlockReason(user, selected.value);
+    errorEl.textContent = reason;
+    errorEl.classList.toggle('hidden', !reason);
+    if (submitBtn) submitBtn.disabled = !!reason;
+  }
+
   function handleChangeRole(e) {
     e.preventDefault();
-    if (!selectedUserForModal) return;
+    var user = findUserById(getValue('change-role-user-id'));
+    var selected = document.querySelector('input[name="assigned_role"]:checked');
+    if (!user || !selected) return;
 
-    var selectedRadio = document.querySelector('input[name="assigned_role"]:checked');
-    if (!selectedRadio) return;
-
-    var newRole = selectedRadio.value;
-    selectedUserForModal.role = newRole;
-
-    closeModal('change-role-modal');
-    applyFiltersAndRender();
-
-    if (window.showAdminToast) {
-      window.showAdminToast('Role updated to ' + newRole + ' for ' + selectedUserForModal.full_name, '✓');
+    var newRole = selected.value;
+    var reason = getRoleBlockReason(user, newRole);
+    if (reason) {
+      updateRoleBlockState();
+      return;
     }
+    if (newRole === user.role) {
+      closeModal('change-role-modal');
+      return;
+    }
+
+    user.role = newRole;
+    applyFiltersAndRender();
+    closeModal('change-role-modal');
+    toast('Demo: role set to ' + escapeHtml(newRole) + ' for ' + escapeHtml(user.full_name) + '.', '✓');
   }
 
-  // D. Status Confirmation Modal (Activate/Deactivate)
-  function openStatusConfirmModal(userId) {
+  // D. Status confirmation (approve / activate / deactivate / suspend)
+  function openStatusConfirmModal(userId, action, opener) {
     var user = findUserById(userId);
-    if (!user) return;
+    var def = STATUS_ACTIONS[action];
+    if (!user || !def) return;
 
-    selectedUserForModal = user;
+    pendingStatusAction = { userId: user.id, action: action };
 
-    var isSuspended = user.status === 'suspended' || user.status === 'inactive';
-    var newAction = isSuspended ? 'activate' : 'deactivate';
+    setText('status-modal-title', def.title);
+
     var messageEl = document.getElementById('status-modal-message');
-
     if (messageEl) {
       messageEl.innerHTML =
-        'Are you sure you want to <strong class="text-[#091124] dark:text-white uppercase font-mono">' + newAction + '</strong> account access for <strong>' + escapeHtml(user.full_name) + '</strong> (' + user.email + ')?';
+        'Are you sure you want to <strong class="text-[#091124] dark:text-white uppercase font-mono">' + escapeHtml(def.verb) + '</strong> ' +
+        'the account of <strong>' + escapeHtml(user.full_name) + '</strong> (' + escapeHtml(user.email) + ')? ' +
+        'Status will change from ' + escapeHtml(STATUS_LABELS[user.status] || user.status) + ' to ' + escapeHtml(STATUS_LABELS[def.to]) + '. This is a temporary demo change.';
     }
 
-    openModal('status-confirm-modal');
+    var reason = getStatusBlockReason(user, action);
+    var errorEl = document.getElementById('status-modal-error');
+    if (errorEl) {
+      errorEl.textContent = reason;
+      errorEl.classList.toggle('hidden', !reason);
+    }
+
+    var confirmBtn = document.getElementById('confirm-status-btn');
+    if (confirmBtn) {
+      confirmBtn.textContent = def.confirm;
+      confirmBtn.disabled = !!reason;
+    }
+
+    openModal('status-confirm-modal', opener);
   }
 
-  function handleToggleStatus() {
-    if (!selectedUserForModal) return;
+  function handleConfirmStatus() {
+    if (!pendingStatusAction) return;
+    var user = findUserById(pendingStatusAction.userId);
+    var def = STATUS_ACTIONS[pendingStatusAction.action];
+    if (!user || !def) return;
 
-    var isSuspended = selectedUserForModal.status === 'suspended' || selectedUserForModal.status === 'inactive';
-    selectedUserForModal.status = isSuspended ? 'active' : 'suspended';
+    if (getStatusBlockReason(user, pendingStatusAction.action)) return;
 
-    closeModal('status-confirm-modal');
+    user.status = def.to;
     applyFiltersAndRender();
-
-    if (window.showAdminToast) {
-      window.showAdminToast(
-        'Account status for ' + selectedUserForModal.full_name + ' changed to ' + selectedUserForModal.status + '.',
-        '✓'
-      );
-    }
+    closeModal('status-confirm-modal');
+    toast(escapeHtml(user.full_name) + ' is now ' + escapeHtml(STATUS_LABELS[user.status]) + ' (demo).', '✓');
   }
 
-  // E. Add User Modal
+  // E. Add User
+  function resetAddUserForm() {
+    var form = document.getElementById('add-user-form');
+    if (form) form.reset();
+    ['add-user-name', 'add-user-email', 'add-user-usn'].forEach(clearError);
+  }
+
   function handleAddUser(e) {
     e.preventDefault();
 
-    var nameField = document.getElementById('add-user-name');
-    var emailField = document.getElementById('add-user-email');
-    var usnField = document.getElementById('add-user-usn');
-    var deptField = document.getElementById('add-user-dept');
-    var podField = document.getElementById('add-user-pod');
-    var roleField = document.getElementById('add-user-role');
-    var statusField = document.getElementById('add-user-status');
+    var name = getValue('add-user-name').trim();
+    var email = getValue('add-user-email').trim();
+    var usn = getValue('add-user-usn').trim().toUpperCase();
+    var dept = getValue('add-user-dept').trim();
+    var pod = getValue('add-user-pod') || 'All Pods / Cross-Lab';
+    var role = getValue('add-user-role') || 'Student';
+    var status = getValue('add-user-status') || 'active';
 
-    var name = nameField ? nameField.value.trim() : '';
-    var email = emailField ? emailField.value.trim() : '';
-    var usn = usnField ? usnField.value.trim().toUpperCase() : '';
-    var pod = podField ? podField.value : 'All Pods / Cross-Lab';
-    var role = roleField ? roleField.value : 'Student';
-    var status = statusField ? statusField.value : 'active';
+    if (!validateUserFields('add-user', name, email, usn, null)) return;
 
-    var isValid = true;
-    if (!name || name.length < 3) {
-      setError('add-user-name', 'Full name (min 3 characters) is required.');
-      isValid = false;
-    } else {
-      clearError('add-user-name');
-    }
-
-    if (!email || !isValidEmail(email)) {
-      setError('add-user-email', 'Valid institutional email is required.');
-      isValid = false;
-    } else {
-      clearError('add-user-email');
-    }
-
-    if (!isValid) return;
-
-    // Generate new mock ID
-    var newId = 'usr-' + String(usersState.length + 1).padStart(3, '0');
+    // Never trust option values blindly, even in a demo
+    if (VALID_ROLES.indexOf(role) === -1) role = 'Student';
+    if (status !== 'active' && status !== 'pending') status = 'pending';
 
     var newUser = {
-      id: newId,
+      id: generateDemoId(),
       full_name: name,
       email: email,
-      usn_or_employee_id: usn || 'EMP-TEMP-' + Math.floor(100 + Math.random() * 900),
+      usn_or_employee_id: usn,
       role: role,
+      department: dept,
       pod: pod,
       status: status,
-      created_at: new Date().toISOString()
+      created_at: new Date().toISOString(),
+      account_category: null,
+      research_interests: '',
+      terms_accepted: null,
+      terms_accepted_at: null
     };
 
-    // Prepend to show immediately at top of list
     usersState.unshift(newUser);
-
-    // Reset form and close modal
-    var form = document.getElementById('add-user-form');
-    if (form) form.reset();
-
-    closeModal('add-user-modal');
+    settings.currentPage = 1;
     applyFiltersAndRender();
-
-    if (window.showAdminToast) {
-      window.showAdminToast('New user ' + newUser.full_name + ' added to demonstration store.', '✓');
-    }
+    resetAddUserForm();
+    closeModal('add-user-modal');
+    toast('Fictional user ' + escapeHtml(newUser.full_name) + ' added to the demo store (in-memory only).', '✓');
   }
 
-  /**
-   * 10. Helper Utilities
-   */
-  function findUserById(id) {
+  // ---------------------------------------------------------------------------
+  // 9. Validation & Helpers
+  // ---------------------------------------------------------------------------
+
+  /** Shared validation for add/edit forms. prefix is 'add-user' or 'edit-user'. */
+  function validateUserFields(prefix, name, email, usn, ignoreUserId) {
+    var valid = true;
+    ['name', 'email', 'usn'].forEach(function (f) { clearError(prefix + '-' + f); });
+
+    if (!name || name.length < 3) {
+      setError(prefix + '-name', 'Full name (min 3 characters) is required.');
+      valid = false;
+    }
+
+    if (!email) {
+      setError(prefix + '-email', 'Institutional email is required.');
+      valid = false;
+    } else if (!isValidEmail(email)) {
+      setError(prefix + '-email', 'Please enter a valid email address.');
+      valid = false;
+    } else if (findDuplicate('email', email, ignoreUserId)) {
+      setError(prefix + '-email', 'This email address is already used by another user.');
+      valid = false;
+    }
+
+    if (usn && findDuplicate('usn', usn, ignoreUserId)) {
+      setError(prefix + '-usn', 'This USN / Employee ID is already assigned to another user.');
+      valid = false;
+    }
+
+    return valid;
+  }
+
+  /** Case-insensitive duplicate lookup for email or USN / Employee ID. */
+  function findDuplicate(kind, value, ignoreUserId) {
+    var needle = String(value).trim().toLowerCase();
     for (var i = 0; i < usersState.length; i++) {
-      if (usersState[i].id === id) {
-        return usersState[i];
-      }
+      var u = usersState[i];
+      if (ignoreUserId && u.id === ignoreUserId) continue;
+      var existing = kind === 'email' ? u.email : u.usn_or_employee_id;
+      if (existing && String(existing).trim().toLowerCase() === needle) return u;
     }
     return null;
   }
 
-  function openModal(modalId) {
-    var modal = document.getElementById(modalId);
-    if (modal) {
-      modal.classList.add('open');
-      document.body.style.overflow = 'hidden';
-    }
+  /** Collision-resistant demo ID (timestamp + counter, re-checked against existing IDs). */
+  function generateDemoId() {
+    var id;
+    do {
+      demoIdCounter++;
+      id = 'usr-demo-' + Date.now().toString(36) + '-' + demoIdCounter.toString(36);
+    } while (findUserById(id));
+    return id;
   }
 
-  function closeModal(modalId) {
-    var modal = document.getElementById(modalId);
-    if (modal) {
-      modal.classList.remove('open');
-      document.body.style.overflow = '';
+  function findUserById(id) {
+    for (var i = 0; i < usersState.length; i++) {
+      if (usersState[i].id === id) return usersState[i];
     }
+    return null;
+  }
+
+  function toast(htmlSafeMessage, icon) {
+    // showAdminToast inserts the message as HTML, so callers pass pre-escaped text.
+    if (window.showAdminToast) window.showAdminToast(htmlSafeMessage, icon);
   }
 
   function getInitials(name) {
@@ -811,28 +925,32 @@
   }
 
   function getStatusBadgeHtml(status) {
-    if (status === 'active') {
-      return '<span class="admin-badge admin-badge-active"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Active</span>';
-    } else if (status === 'pending') {
-      return '<span class="admin-badge admin-badge-pending"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Pending</span>';
-    } else {
-      return '<span class="admin-badge admin-badge-suspended"><span class="w-1.5 h-1.5 rounded-full bg-red-500"></span>Suspended</span>';
-    }
+    var map = {
+      active: { cls: 'admin-badge-active', dot: 'bg-emerald-500' },
+      pending: { cls: 'admin-badge-pending', dot: 'bg-amber-500' },
+      inactive: { cls: 'admin-badge-inactive', dot: 'bg-slate-400' },
+      suspended: { cls: 'admin-badge-suspended', dot: 'bg-red-500' }
+    };
+    var entry = map[status] || map.inactive;
+    return '<span class="admin-badge ' + entry.cls + '"><span class="w-1.5 h-1.5 rounded-full ' + entry.dot + '"></span>' + escapeHtml(STATUS_LABELS[status] || String(status)) + '</span>';
   }
 
   function formatDate(isoDate) {
     if (!isoDate) return '--';
-    try {
-      var d = new Date(isoDate);
-      var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
-      return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
-    } catch (e) {
-      return isoDate;
-    }
+    var d = new Date(isoDate);
+    if (isNaN(d.getTime())) return String(isoDate);
+    var months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+    return months[d.getMonth()] + ' ' + d.getDate() + ', ' + d.getFullYear();
+  }
+
+  function formatDateTime(isoDate) {
+    if (!isoDate) return '--';
+    var d = new Date(isoDate);
+    return isNaN(d.getTime()) ? String(isoDate) : d.toLocaleString();
   }
 
   function isValidEmail(email) {
-    return /^[^\s@]+@[^\s@]+\.[^\s@]+$/i.test(email);
+    return /^[^\s@<>"'`,;:()\[\]\\]+@[^\s@<>"'`,;:()\[\]\\]+\.[^\s@<>"'`,;:()\[\]\\]+$/.test(email);
   }
 
   function setError(fieldId, msg) {
@@ -844,6 +962,8 @@
     }
     if (inputEl) {
       inputEl.classList.add('border-red-500');
+      inputEl.setAttribute('aria-invalid', 'true');
+      if (errEl) inputEl.setAttribute('aria-describedby', errEl.id);
     }
   }
 
@@ -856,11 +976,36 @@
     }
     if (inputEl) {
       inputEl.classList.remove('border-red-500');
+      inputEl.removeAttribute('aria-invalid');
     }
   }
 
+  function setText(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.textContent = value;
+  }
+
+  function setHtml(id, html) {
+    var el = document.getElementById(id);
+    if (el) el.innerHTML = html;
+  }
+
+  function setValue(id, value) {
+    var el = document.getElementById(id);
+    if (el) el.value = value;
+  }
+
+  function getValue(id) {
+    var el = document.getElementById(id);
+    return el ? el.value : '';
+  }
+
+  function cssEscape(value) {
+    return String(value).replace(/["\\]/g, '\\$&');
+  }
+
   function escapeHtml(str) {
-    if (!str) return '';
+    if (str === null || str === undefined) return '';
     return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
@@ -869,4 +1014,3 @@
       .replace(/'/g, '&#39;');
   }
 })();
-

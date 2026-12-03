@@ -92,7 +92,10 @@
     }
   };
 
-  // 2. Fictional Demonstration Users (24 diverse records covering all 5 roles)
+  // 2. Fictional Demonstration Users (25 diverse records covering all 5 roles).
+  // ALL records below are FICTIONAL demo data. account_category / research_interests /
+  // terms_accepted mimic registration info for display only; account_category is a
+  // classification label and never grants or implies a role or permission.
   const MOCK_USERS = [
     {
       id: 'usr-001',
@@ -100,9 +103,14 @@
       email: 'ramesh.chandra@bmsit.in',
       usn_or_employee_id: 'EMP-CSE-012',
       role: 'Faculty',
+      department: 'Department of CSE',
       pod: 'All Pods / Cross-Lab',
       status: 'active',
-      created_at: '2025-08-01T09:00:00Z'
+      created_at: '2025-08-01T09:00:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Applied machine learning, research governance',
+      terms_accepted: true,
+      terms_accepted_at: '2025-08-01T09:00:00Z'
     },
     {
       id: 'usr-002',
@@ -110,9 +118,14 @@
       email: 'harshitha.v@bmsit.in',
       usn_or_employee_id: '1BM23CS048',
       role: 'Admin',
+      department: 'Department of CSE',
       pod: 'All Pods / Cross-Lab',
       status: 'active',
-      created_at: '2025-08-10T10:15:00Z'
+      created_at: '2025-08-10T10:15:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Applied machine learning, research governance',
+      terms_accepted: true,
+      terms_accepted_at: '2025-08-10T10:15:00Z'
     },
     {
       id: 'usr-003',
@@ -120,9 +133,14 @@
       email: 'karthik.n@bmsit.in',
       usn_or_employee_id: 'EMP-CSE-039',
       role: 'Admin',
+      department: 'Department of CSE',
       pod: 'All Pods / Cross-Lab',
       status: 'active',
-      created_at: '2025-08-12T11:30:00Z'
+      created_at: '2025-08-12T11:30:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Applied machine learning, research governance',
+      terms_accepted: true,
+      terms_accepted_at: '2025-08-12T11:30:00Z'
     },
     {
       id: 'usr-004',
@@ -130,9 +148,14 @@
       email: 'sunita.k@bmsit.in',
       usn_or_employee_id: 'EMP-CSE-024',
       role: 'Faculty',
+      department: 'Department of CSE',
       pod: 'Pod 01: Regional NLP',
       status: 'active',
-      created_at: '2025-09-01T08:45:00Z'
+      created_at: '2025-09-01T08:45:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Indic NLP, low-resource language modelling',
+      terms_accepted: true,
+      terms_accepted_at: '2025-09-01T08:45:00Z'
     },
     {
       id: 'usr-005',
@@ -140,9 +163,14 @@
       email: 'darshan.hegde@bmsit.in',
       usn_or_employee_id: '1BM23CS035',
       role: 'Pod Lead',
+      department: 'Department of CSE',
       pod: 'Pod 01: Regional NLP',
       status: 'active',
-      created_at: '2025-09-15T14:20:00Z'
+      created_at: '2025-09-15T14:20:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Indic NLP, low-resource language modelling',
+      terms_accepted: true,
+      terms_accepted_at: '2025-09-15T14:20:00Z'
     },
     {
       id: 'usr-006',
@@ -150,9 +178,14 @@
       email: 'aditi.s@bmsit.in',
       usn_or_employee_id: '1BM23CS007',
       role: 'Scholar',
+      department: 'Department of CSE',
       pod: 'Pod 01: Regional NLP',
       status: 'active',
-      created_at: '2025-09-20T16:00:00Z'
+      created_at: '2025-09-20T16:00:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Indic NLP, low-resource language modelling',
+      terms_accepted: true,
+      terms_accepted_at: '2025-09-20T16:00:00Z'
     },
     {
       id: 'usr-007',
@@ -160,9 +193,14 @@
       email: 'bhavana.v@bmsit.in',
       usn_or_employee_id: '1BM23CS028',
       role: 'Scholar',
+      department: 'Department of CSE',
       pod: 'Pod 01: Regional NLP',
       status: 'active',
-      created_at: '2025-10-02T11:10:00Z'
+      created_at: '2025-10-02T11:10:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Indic NLP, low-resource language modelling',
+      terms_accepted: true,
+      terms_accepted_at: '2025-10-02T11:10:00Z'
     },
     {
       id: 'usr-008',
@@ -170,9 +208,14 @@
       email: 'vikas.rao@bmsit.in',
       usn_or_employee_id: '1BM23CS189',
       role: 'Pod Lead',
+      department: 'Department of CSE',
       pod: 'Pod 02: Edge AI & Vision',
       status: 'active',
-      created_at: '2025-09-15T15:00:00Z'
+      created_at: '2025-09-15T15:00:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Edge vision, model quantization',
+      terms_accepted: true,
+      terms_accepted_at: '2025-09-15T15:00:00Z'
     },
     {
       id: 'usr-009',
@@ -180,9 +223,14 @@
       email: 'meghana.p@bmsit.in',
       usn_or_employee_id: '1BM23CS092',
       role: 'Scholar',
+      department: 'Department of CSE',
       pod: 'Pod 02: Edge AI & Vision',
       status: 'active',
-      created_at: '2025-10-05T09:30:00Z'
+      created_at: '2025-10-05T09:30:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Edge vision, model quantization',
+      terms_accepted: true,
+      terms_accepted_at: '2025-10-05T09:30:00Z'
     },
     {
       id: 'usr-010',
@@ -190,9 +238,14 @@
       email: 'sneha.nayak@bmsit.in',
       usn_or_employee_id: '1BM23CS156',
       role: 'Pod Lead',
+      department: 'Department of CSE',
       pod: 'Pod 03: Agentic AI',
       status: 'active',
-      created_at: '2025-09-15T15:45:00Z'
+      created_at: '2025-09-15T15:45:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Multi-agent systems, tool-using LLMs',
+      terms_accepted: true,
+      terms_accepted_at: '2025-09-15T15:45:00Z'
     },
     {
       id: 'usr-011',
@@ -200,9 +253,14 @@
       email: 'farhan.k@bmsit.in',
       usn_or_employee_id: '1BM23CS051',
       role: 'Scholar',
+      department: 'Department of CSE',
       pod: 'Pod 03: Agentic AI',
       status: 'active',
-      created_at: '2025-10-10T10:00:00Z'
+      created_at: '2025-10-10T10:00:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Multi-agent systems, tool-using LLMs',
+      terms_accepted: true,
+      terms_accepted_at: '2025-10-10T10:00:00Z'
     },
     {
       id: 'usr-012',
@@ -210,9 +268,14 @@
       email: 'esha.d@bmsit.in',
       usn_or_employee_id: '1BM23CS045',
       role: 'Scholar',
+      department: 'Department of CSE',
       pod: 'Pod 03: Agentic AI',
       status: 'active',
-      created_at: '2025-10-12T13:40:00Z'
+      created_at: '2025-10-12T13:40:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Multi-agent systems, tool-using LLMs',
+      terms_accepted: true,
+      terms_accepted_at: '2025-10-12T13:40:00Z'
     },
     {
       id: 'usr-013',
@@ -220,9 +283,14 @@
       email: 'nikhil.varma@bmsit.in',
       usn_or_employee_id: '1BM23CS112',
       role: 'Pod Lead',
+      department: 'Department of CSE',
       pod: 'Pod 04: Healthcare & Bio-Signals',
       status: 'active',
-      created_at: '2025-09-18T12:00:00Z'
+      created_at: '2025-09-18T12:00:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Bio-signal analysis, clinical ML',
+      terms_accepted: true,
+      terms_accepted_at: '2025-09-18T12:00:00Z'
     },
     {
       id: 'usr-014',
@@ -230,9 +298,14 @@
       email: 'ananya.joshi@bmsit.in',
       usn_or_employee_id: '1BM23CS015',
       role: 'Scholar',
+      department: 'Department of CSE',
       pod: 'Pod 04: Healthcare & Bio-Signals',
       status: 'active',
-      created_at: '2025-10-15T11:25:00Z'
+      created_at: '2025-10-15T11:25:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Bio-signal analysis, clinical ML',
+      terms_accepted: true,
+      terms_accepted_at: '2025-10-15T11:25:00Z'
     },
     {
       id: 'usr-015',
@@ -240,9 +313,14 @@
       email: 'kavya.reddy@bmsit.in',
       usn_or_employee_id: '1BM23CS074',
       role: 'Pod Lead',
+      department: 'Department of CSE',
       pod: 'Pod 05: Secure AI',
       status: 'active',
-      created_at: '2025-09-22T09:15:00Z'
+      created_at: '2025-09-22T09:15:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Adversarial robustness, privacy-preserving ML',
+      terms_accepted: true,
+      terms_accepted_at: '2025-09-22T09:15:00Z'
     },
     {
       id: 'usr-016',
@@ -250,9 +328,14 @@
       email: 'rohit.patil@bmsit.in',
       usn_or_employee_id: '1BM23CS138',
       role: 'Scholar',
+      department: 'Department of CSE',
       pod: 'Pod 05: Secure AI',
       status: 'suspended',
-      created_at: '2025-10-18T14:50:00Z'
+      created_at: '2025-10-18T14:50:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'Adversarial robustness, privacy-preserving ML',
+      terms_accepted: true,
+      terms_accepted_at: '2025-10-18T14:50:00Z'
     },
     {
       id: 'usr-017',
@@ -260,9 +343,14 @@
       email: 'arjun.s@bmsit.in',
       usn_or_employee_id: '1BM23CS021',
       role: 'Pod Lead',
+      department: 'Department of CSE',
       pod: 'Pod 06: Systems & HPC',
       status: 'active',
-      created_at: '2025-09-16T17:00:00Z'
+      created_at: '2025-09-16T17:00:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'GPU systems, distributed training',
+      terms_accepted: true,
+      terms_accepted_at: '2025-09-16T17:00:00Z'
     },
     {
       id: 'usr-018',
@@ -270,9 +358,14 @@
       email: 'priyanka.s@bmsit.in',
       usn_or_employee_id: '1BM23CS129',
       role: 'Scholar',
+      department: 'Department of CSE',
       pod: 'Pod 06: Systems & HPC',
       status: 'active',
-      created_at: '2025-10-20T16:15:00Z'
+      created_at: '2025-10-20T16:15:00Z',
+      account_category: 'research_applicant',
+      research_interests: 'GPU systems, distributed training',
+      terms_accepted: true,
+      terms_accepted_at: '2025-10-20T16:15:00Z'
     },
     {
       id: 'usr-019',
@@ -280,9 +373,14 @@
       email: 'varun.shetty@bmsit.in',
       usn_or_employee_id: '1BM24CS194',
       role: 'Student',
+      department: 'Department of CSE',
       pod: 'Pod 01: Regional NLP',
       status: 'pending',
-      created_at: '2026-02-01T10:05:00Z'
+      created_at: '2026-02-01T10:05:00Z',
+      account_category: 'student_applicant',
+      research_interests: 'Indic NLP, low-resource language modelling',
+      terms_accepted: true,
+      terms_accepted_at: '2026-02-01T10:05:00Z'
     },
     {
       id: 'usr-020',
@@ -290,9 +388,14 @@
       email: 'deepa.bhat@bmsit.in',
       usn_or_employee_id: '1BM24CS038',
       role: 'Student',
+      department: 'Department of CSE',
       pod: 'Pod 02: Edge AI & Vision',
       status: 'pending',
-      created_at: '2026-02-03T11:45:00Z'
+      created_at: '2026-02-03T11:45:00Z',
+      account_category: 'student_applicant',
+      research_interests: 'Edge vision, model quantization',
+      terms_accepted: true,
+      terms_accepted_at: '2026-02-03T11:45:00Z'
     },
     {
       id: 'usr-021',
@@ -300,9 +403,14 @@
       email: 'siddharth.j@bmsit.in',
       usn_or_employee_id: '1BM24CS167',
       role: 'Student',
+      department: 'Department of CSE',
       pod: 'Pod 03: Agentic AI',
       status: 'pending',
-      created_at: '2026-02-05T14:10:00Z'
+      created_at: '2026-02-05T14:10:00Z',
+      account_category: 'student_applicant',
+      research_interests: 'Multi-agent systems, tool-using LLMs',
+      terms_accepted: true,
+      terms_accepted_at: '2026-02-05T14:10:00Z'
     },
     {
       id: 'usr-022',
@@ -310,9 +418,14 @@
       email: 'preeti.m@bmsit.in',
       usn_or_employee_id: '1BM24CS122',
       role: 'Student',
+      department: 'Department of CSE',
       pod: 'Pod 04: Healthcare & Bio-Signals',
       status: 'active',
-      created_at: '2026-02-08T09:20:00Z'
+      created_at: '2026-02-08T09:20:00Z',
+      account_category: 'student_applicant',
+      research_interests: 'Bio-signal analysis, clinical ML',
+      terms_accepted: true,
+      terms_accepted_at: '2026-02-08T09:20:00Z'
     },
     {
       id: 'usr-023',
@@ -320,9 +433,14 @@
       email: 'tanvi.a@bmsit.in',
       usn_or_employee_id: '1BM24CS181',
       role: 'Student',
+      department: 'Department of CSE',
       pod: 'Pod 05: Secure AI',
       status: 'pending',
-      created_at: '2026-02-10T15:30:00Z'
+      created_at: '2026-02-10T15:30:00Z',
+      account_category: 'student_applicant',
+      research_interests: 'Adversarial robustness, privacy-preserving ML',
+      terms_accepted: true,
+      terms_accepted_at: '2026-02-10T15:30:00Z'
     },
     {
       id: 'usr-024',
@@ -330,9 +448,29 @@
       email: 'yashaswini.k@bmsit.in',
       usn_or_employee_id: '1BM24CS201',
       role: 'Student',
+      department: 'Department of CSE',
       pod: 'Pod 06: Systems & HPC',
       status: 'active',
-      created_at: '2026-02-12T16:00:00Z'
+      created_at: '2026-02-12T16:00:00Z',
+      account_category: 'student_applicant',
+      research_interests: 'GPU systems, distributed training',
+      terms_accepted: true,
+      terms_accepted_at: '2026-02-12T16:00:00Z'
+    },
+    {
+      id: 'usr-025',
+      full_name: 'Mahesh T. Rao',
+      email: 'mahesh.rao@bmsit.in',
+      usn_or_employee_id: '1BM22CS117',
+      role: 'Scholar',
+      department: 'Department of CSE',
+      pod: 'Pod 03: Agentic AI',
+      status: 'inactive',
+      created_at: '2025-10-05T12:00:00Z',
+      account_category: 'research_applicant',
+      research_interests: '',
+      terms_accepted: true,
+      terms_accepted_at: '2025-10-05T12:00:00Z'
     }
   ];
 

@@ -29,7 +29,19 @@
     initPasswordVisibilityToggles();
     initLoginForm();
     initRegisterForm();
+    initForgotPassword();
   });
+
+  /** Forgot password: placeholder only, no request is made. */
+  function initForgotPassword() {
+    var link = document.querySelector('[data-forgot-password]');
+    var alertBox = document.getElementById('auth-alert');
+    if (!link) return;
+    link.addEventListener('click', function (e) {
+      e.preventDefault();
+      showAlert(alertBox, 'info', 'Password reset is not available yet. This feature will be enabled once the authentication backend is connected.');
+    });
+  }
 
   /**
    * 1. Universal Password Visibility Toggles
@@ -317,7 +329,7 @@
       activeBars = 3;
     } else {
       level = 'strong';
-      text = 'Strong (Argon2 Ready)';
+      text = 'Strong';
       activeBars = 4;
     }
 
