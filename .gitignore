@@ -1,0 +1,21 @@
+# Python virtual environments
+venv/
+backend/venv/
+env/
+.venv/
+
+# Environment variables & secrets
+.env
+backend/.env
+*.env
+!.env.example
+!backend/.env.example
+
+# Python cache & bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Testing caches
+.pytest_cache/
+.coverage
