@@ -153,9 +153,9 @@
     <!-- Institutional Project Telemetry Strip -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
       <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
-        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Active Projects</div>
+        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Projects Index</div>
         <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
-          <span class="stat-counter" data-counter-target="12">12</span>
+          <span id="stat-total-projects">0</span>
           <span class="text-xs font-mono text-blue-600 dark:text-blue-400 font-normal">tracks</span>
         </div>
       </div>
@@ -169,7 +169,7 @@
       <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
         <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Open Baselines</div>
         <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
-          <span class="stat-counter" data-counter-target="18">18</span>
+          <span id="stat-open-repos">0</span>
           <span class="text-xs font-mono text-purple-500 font-normal">repos</span>
         </div>
       </div>
@@ -188,7 +188,7 @@
         <!-- Status Filter Pills -->
         <div class="flex flex-wrap items-center gap-2 text-xs font-mono" id="status-filters">
           <button data-status="All" class="filter-btn px-3 py-1.5 rounded-md bg-[#090a0f] text-white dark:bg-white dark:text-black font-semibold transition">
-            All (<span id="count-all">12</span>)
+            All (<span id="count-all">0</span>)
           </button>
           <button data-status="Active" class="filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
             Active
@@ -208,8 +208,8 @@
         </div>
 
         <!-- Pod Filter Dropdown & Search -->
-        <div class="flex items-center gap-3">
-          <select id="pod-filter" class="px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-xs font-mono text-[#090a0f] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+        <div class="flex flex-wrap items-center gap-3">
+          <select id="pod-filter" aria-label="Filter by Research Pod" class="px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-xs font-mono text-[#090a0f] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
             <option value="All">All Research Pods</option>
             <option value="pod-01">Pod 01: Regional NLP</option>
             <option value="pod-02">Pod 02: Edge AI & Vision</option>
@@ -219,14 +219,40 @@
             <option value="pod-06">Pod 06: Systems & MLOps</option>
           </select>
 
+          <select id="cycle-filter" aria-label="Filter by Research Cycle" class="px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-xs font-mono text-[#090a0f] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+            <option value="All">All Cycles</option>
+            <option value="Cycle 2026.1">Cycle 2026.1</option>
+            <option value="Cycle 2026.2">Cycle 2026.2</option>
+          </select>
+
           <input 
             type="text" 
             id="search-input" 
             placeholder="Search projects..." 
+            aria-label="Search projects"
             class="px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-xs font-mono text-[#090a0f] dark:text-white placeholder-[#9ca3af] focus:outline-none focus:ring-2 focus:ring-blue-500 w-44 sm:w-56"
           />
         </div>
       </div>
+    </div>
+
+    <!-- Loading State -->
+    <div id="projects-loading" class="hidden text-center py-12 p-8 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] mb-6" role="status" aria-live="polite">
+      <div class="inline-flex items-center gap-2 text-xs font-mono text-[#6b7280] dark:text-[#808695]">
+        <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
+        <span>Loading research projects from API...</span>
+      </div>
+    </div>
+
+    <!-- Error State -->
+    <div id="projects-error" class="hidden text-center py-12 p-8 rounded-xl bg-red-50/70 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 mb-6" role="alert">
+      <div class="text-xs font-mono uppercase text-red-600 dark:text-red-400 mb-2">CONNECTION / API ERROR</div>
+      <p id="projects-error-message" class="text-sm text-red-700 dark:text-red-300 max-w-lg mx-auto mb-4">
+        Unable to load research projects from the backend.
+      </p>
+      <button id="projects-retry-btn" type="button" class="px-4 py-1.5 rounded-md text-xs font-mono bg-[#090a0f] text-white dark:bg-white dark:text-black font-medium hover:opacity-90 transition">
+        Retry
+      </button>
     </div>
 
     <!-- Project Cards Grid -->
@@ -236,7 +262,20 @@
 
     <!-- Empty State -->
     <div id="empty-state" class="hidden text-center py-16 p-8 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
-      <p class="text-sm font-mono text-[#6b7280] dark:text-[#808695]">No projects match the selected filter criteria.</p>
+      <p id="projects-empty-message" class="text-sm font-mono text-[#6b7280] dark:text-[#808695]">No projects match the selected filter criteria.</p>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div id="projects-pagination" class="hidden mt-8 flex items-center justify-between text-xs font-mono text-[#6b7280] dark:text-[#808695]">
+      <span id="projects-pagination-info"></span>
+      <div class="flex items-center gap-2">
+        <button id="projects-prev-page" type="button" class="px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] disabled:opacity-40 hover:text-[#090a0f] dark:hover:text-white transition">
+          Previous
+        </button>
+        <button id="projects-next-page" type="button" class="px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] disabled:opacity-40 hover:text-[#090a0f] dark:hover:text-white transition">
+          Next
+        </button>
+      </div>
     </div>
 
   </main>
@@ -260,140 +299,9 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="assets/js/projects-data.js"></script>
+  <script src="assets/js/api-config.js"></script>
+  <script src="assets/js/projects-api.js"></script>
   <script src="assets/js/navbar.js"></script>
   <script src="assets/js/interactions.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      let currentStatus = 'All';
-      let currentPod = 'All';
-      let searchQuery = '';
-
-      const grid = document.getElementById('projects-grid');
-      const emptyState = document.getElementById('empty-state');
-      const filterBtns = document.querySelectorAll('.filter-btn');
-      const podSelect = document.getElementById('pod-filter');
-      const searchInput = document.getElementById('search-input');
-
-      function getStatusBadge(status) {
-        switch (status) {
-          case 'Active':
-            return 'bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border-blue-200 dark:border-blue-900/50';
-          case 'Validating':
-            return 'bg-amber-50 dark:bg-amber-950/40 text-amber-600 dark:text-amber-400 border-amber-200 dark:border-amber-900/50';
-          case 'Proposed':
-            return 'bg-zinc-100 dark:bg-zinc-800/50 text-zinc-600 dark:text-zinc-400 border-zinc-200 dark:border-zinc-700';
-          case 'Completed':
-            return 'bg-emerald-50 dark:bg-emerald-950/40 text-emerald-600 dark:text-emerald-400 border-emerald-200 dark:border-emerald-900/50';
-          case 'Published':
-            return 'bg-purple-50 dark:bg-purple-950/40 text-purple-600 dark:text-purple-400 border-purple-200 dark:border-purple-900/50';
-          default:
-            return 'bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400 border-zinc-200';
-        }
-      }
-
-      function renderProjects() {
-        let filtered = getAllProjects();
-
-        if (currentStatus !== 'All') {
-          filtered = filtered.filter(p => p.status.toLowerCase() === currentStatus.toLowerCase());
-        }
-
-        if (currentPod !== 'All') {
-          filtered = filtered.filter(p => p.podId === currentPod);
-        }
-
-        if (searchQuery.trim() !== '') {
-          const q = searchQuery.toLowerCase();
-          filtered = filtered.filter(p => 
-            p.title.toLowerCase().includes(q) || 
-            p.objective.toLowerCase().includes(q) ||
-            p.techStack.some(t => t.toLowerCase().includes(q))
-          );
-        }
-
-        if (filtered.length === 0) {
-          grid.innerHTML = '';
-          emptyState.classList.remove('hidden');
-          return;
-        }
-
-        emptyState.classList.add('hidden');
-        grid.innerHTML = filtered.map(p => `
-          <article class="spotlight-card pod-editorial-card p-7 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] flex flex-col justify-between shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-            <div>
-              <div class="flex items-center justify-between mb-3 gap-2">
-                <a href="pod.html?id=${p.podId}" class="text-[11px] font-mono text-blue-600 dark:text-blue-400 hover:underline font-medium">
-                  ${p.podName}
-                </a>
-                <span class="text-[10px] font-mono uppercase px-2 py-0.5 rounded border font-semibold ${getStatusBadge(p.status)}">
-                  ${p.status}
-                </span>
-              </div>
-
-              <h2 class="text-base font-medium text-[#090a0f] dark:text-white mb-2 leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
-                ${p.title}
-              </h2>
-
-              <p class="text-xs text-[#4b5563] dark:text-[#9ca3af] leading-relaxed mb-5">
-                ${p.objective}
-              </p>
-            </div>
-
-            <div>
-              <!-- Tech Stack Tags -->
-              <div class="flex flex-wrap gap-1.5 mb-4 text-[11px] font-mono text-[#6b7280] dark:text-[#808695]">
-                ${p.techStack.map(t => `<span class="px-2 py-0.5 rounded bg-[#f3f4f6] dark:bg-[#17181f] border border-[#e5e7eb] dark:border-[#222222]">${t}</span>`).join('')}
-              </div>
-
-              <!-- Card Footer: Cycle & Links -->
-              <div class="pt-4 border-t border-[#f3f4f6] dark:border-[#181a22] flex items-center justify-between text-xs font-mono">
-                <span class="text-[11px] text-[#9ca3af] dark:text-[#555b68]">${p.cycle}</span>
-                <div class="flex items-center gap-3">
-                  ${p.links.code ? `
-                    <a href="${p.links.code}" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline flex items-center gap-1 font-medium hover:translate-x-0.5 transition">
-                      <span>Code</span>
-                      <span>↗</span>
-                    </a>
-                  ` : `<span class="text-[#9ca3af] dark:text-[#555b68] text-[11px]">Repository In Prep</span>`}
-                </div>
-              </div>
-            </div>
-          </article>
-        `).join('');
-      }
-
-      // Filter Button Clicks
-      filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          filterBtns.forEach(b => {
-            b.classList.remove('bg-[#090a0f]', 'text-white', 'dark:bg-white', 'dark:text-black', 'font-semibold');
-            b.classList.add('bg-white', 'dark:bg-[#111216]', 'text-[#4b5563]', 'dark:text-[#9ca3af]');
-          });
-
-          btn.classList.add('bg-[#090a0f]', 'text-white', 'dark:bg-white', 'dark:text-black', 'font-semibold');
-          btn.classList.remove('bg-white', 'dark:bg-[#111216]', 'text-[#4b5563]', 'dark:text-[#9ca3af]');
-
-          currentStatus = btn.getAttribute('data-status');
-          renderProjects();
-        });
-      });
-
-      // Pod Select Change
-      podSelect.addEventListener('change', (e) => {
-        currentPod = e.target.value;
-        renderProjects();
-      });
-
-      // Search Input
-      searchInput.addEventListener('input', (e) => {
-        searchQuery = e.target.value;
-        renderProjects();
-      });
-
-      // Initial Render
-      renderProjects();
-    });
-  </script>
 </body>
 </html>

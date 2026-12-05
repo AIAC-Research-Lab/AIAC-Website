@@ -20,6 +20,11 @@ else:
     load_dotenv()
 
 
+def _get_int_env(name: str, default: str) -> int:
+    """Parse an integer environment variable safely, falling back to default if missing or empty."""
+    return int((os.getenv(name) or default).strip() or default)
+
+
 class Settings:
     """Application settings and environment variable management."""
 
@@ -34,7 +39,7 @@ class Settings:
     # Environment
     ENVIRONMENT: str = os.getenv("ENVIRONMENT", "development")
     HOST: str = os.getenv("HOST", "127.0.0.1")
-    PORT: int = int(os.getenv("PORT", "8000"))
+    PORT: int = _get_int_env("PORT", "8000")
 
     # CORS Configuration
     _raw_origins: str = os.getenv(
@@ -54,6 +59,21 @@ class Settings:
         "SUPABASE_SERVICE_ROLE_KEY", ""
     ).strip()
 
+    # Supabase Storage Configuration (private bucket required for research PDFs)
+    SUPABASE_STORAGE_BUCKET: str = (
+        os.getenv("SUPABASE_STORAGE_BUCKET") or "research-pdfs"
+    ).strip()
+    SUPABASE_STORAGE_PUBLIC: bool = (
+        os.getenv("SUPABASE_STORAGE_PUBLIC", "false").strip().lower()
+        in ("1", "true", "yes")
+    )
+    SUPABASE_SIGNED_URL_TTL_SECONDS: int = _get_int_env(
+        "SUPABASE_SIGNED_URL_TTL_SECONDS", "3600"
+    )
+    MAX_PDF_UPLOAD_BYTES: int = _get_int_env(
+        "MAX_PDF_UPLOAD_BYTES", str(20 * 1024 * 1024)
+    )
+
     @property
     def is_supabase_configured(self) -> bool:
         """Check whether valid Supabase credentials have been configured."""
@@ -68,6 +88,16 @@ class Settings:
         if any(p in self.SUPABASE_KEY.lower() for p in placeholder_indicators):
             return False
 
+        return True
+
+    @property
+    def is_storage_configured(self) -> bool:
+        """Check whether Supabase Storage bucket configuration is present."""
+        placeholder_indicators = ["your-bucket", "your_bucket", "example"]
+        if not self.is_supabase_configured or not self.SUPABASE_STORAGE_BUCKET:
+            return False
+        if any(p in self.SUPABASE_STORAGE_BUCKET.lower() for p in placeholder_indicators):
+            return False
         return True
 
 
