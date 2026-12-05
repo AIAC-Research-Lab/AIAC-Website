@@ -57,7 +57,11 @@ backend/
 │   │   ├── project_service.py
 │   │   └── storage_service.py
 │   └── utils/
+│       ├── output_status.py
 │       └── slug.py
+├── docs/
+│   ├── member4_test_seed.sql
+│   └── research_pdfs_storage_policies_review.sql
 ├── migrations/
 │   └── 001_initial_schema.sql
 ├── tests/
@@ -65,6 +69,7 @@ backend/
 │   ├── test_health.py
 │   ├── test_application_validation.py
 │   ├── test_application_api.py
+│   ├── test_core_config_and_exceptions.py
 │   ├── test_projects_api.py
 │   ├── test_outputs_api.py
 │   ├── test_output_authors_api.py
@@ -213,8 +218,8 @@ Stop the server using `Ctrl + C`.
 | PATCH | `/api/v1/outputs/{output_id}/authors/reorder` | Admin / Faculty | Update author ordering safely |
 | DELETE | `/api/v1/outputs/{output_id}/authors/{person_id}` | Admin / Faculty | Remove an author from an output |
 | GET | `/api/v1/people/{person_id}/outputs` | Public | List all outputs authored by a researcher |
-| POST | `/api/v1/outputs/{output_id}/upload-pdf` | Admin / Faculty | Upload PDF paper/report to Supabase Storage |
-| GET | `/api/v1/outputs/{output_id}/pdf` | Public | Retrieve public or fresh signed URL for attached PDF |
+| POST | `/api/v1/outputs/{output_id}/upload-pdf` | Admin / Faculty | Upload PDF paper/report to private `research-pdfs` bucket (`signed_url` returned only when `status == "published"`) |
+| GET | `/api/v1/outputs/{output_id}/pdf` | Public | Retrieve short-lived signed URL (or external link) for `published` outputs; returns `403` for all other statuses |
 
 ### Application submission responses
 
@@ -293,7 +298,7 @@ Allowed `type` values: `Publications`, `Preprints`, `Technical Reports`, `Benchm
   "authors_display": "Darshan K., Aditi S.",
   "display_date": "February 2026",
   "published_date": "2026-02-15",
-  "status": "Published (Internal Lab Series)",
+  "status": "published",
   "summary": "Empirical analysis comparing subword segmentation baselines.",
   "code_url": "https://github.com/aiac-lab/kannada-tokenizer"
 }

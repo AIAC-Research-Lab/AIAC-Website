@@ -22,6 +22,7 @@
     let activeRequestSeq = 0;
 
     const grid = document.getElementById('projects-grid');
+    const detailContainer = document.getElementById('project-detail-panel');
     const loadingEl = document.getElementById('projects-loading');
     const errorEl = document.getElementById('projects-error');
     const errorMsgEl = document.getElementById('projects-error-message');
@@ -124,6 +125,13 @@
           ? linkItems.join('')
           : '<span class="text-[#9ca3af] dark:text-[#555b68] text-[11px]">Repository In Prep</span>';
 
+      const detailHref = p.slug
+        ? `projects.html?slug=${encodeURIComponent(p.slug)}`
+        : (p.id ? `projects.html?id=${encodeURIComponent(p.id)}` : '');
+      const titleMarkup = detailHref
+        ? `<a href="${detailHref}" class="hover:text-blue-600 dark:hover:text-blue-400 transition">${escapeHtml(p.title || 'Untitled Project')}</a>`
+        : escapeHtml(p.title || 'Untitled Project');
+
       return `
         <article class="spotlight-card pod-editorial-card p-7 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] flex flex-col justify-between shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
           <div>
@@ -135,7 +143,7 @@
             </div>
 
             <h2 class="text-base font-medium text-[#090a0f] dark:text-white mb-2 leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
-              ${escapeHtml(p.title || 'Untitled Project')}
+              ${titleMarkup}
             </h2>
 
             <p class="text-xs text-[#4b5563] dark:text-[#9ca3af] leading-relaxed mb-5">
@@ -313,6 +321,84 @@
       });
     }
 
+    async function loadSingleProjectDetailIfRequested() {
+      if (!detailContainer) return;
+      const urlParams = new URLSearchParams(window.location.search);
+      const requestedSlug = urlParams.get('slug');
+      const requestedId = urlParams.get('id');
+
+      if (!requestedSlug && !requestedId) {
+        detailContainer.classList.add('hidden');
+        return;
+      }
+
+      const path = requestedSlug
+        ? `/api/v1/projects/slug/${encodeURIComponent(requestedSlug)}`
+        : `/api/v1/projects/${encodeURIComponent(requestedId)}`;
+
+      try {
+        const detail = await fetchJson(path);
+        if (!detail || !detail.id) return;
+
+        let relatedOutputsMarkup = '';
+        try {
+          const outputsResp = await fetchJson(`/api/v1/projects/${encodeURIComponent(detail.id)}/outputs`, {
+            page: 1,
+            limit: 10,
+          });
+          const relatedItems = Array.isArray(outputsResp && outputsResp.items) ? outputsResp.items : [];
+          if (relatedItems.length > 0) {
+            const rows = relatedItems
+              .map((out) => {
+                const outHref = out.slug
+                  ? `outputs.html?slug=${encodeURIComponent(out.slug)}`
+                  : `outputs.html?id=${encodeURIComponent(out.id)}`;
+                return `<li class="flex items-center justify-between gap-3 py-1.5 border-b border-[#e5e7eb]/70 dark:border-[#1e2027] last:border-b-0">
+                  <a href="${outHref}" class="text-xs font-medium text-[#090a0f] dark:text-white hover:text-blue-600 dark:hover:text-blue-400 hover:underline">${escapeHtml(out.title || 'Untitled Output')}</a>
+                  <span class="text-[10px] font-mono text-[#6b7280] dark:text-[#808695] flex-shrink-0">${escapeHtml(out.type || '')} · ${escapeHtml(out.status || '')}</span>
+                </li>`;
+              })
+              .join('');
+            relatedOutputsMarkup = `
+              <div class="mt-4 pt-4 border-t border-blue-200/70 dark:border-blue-900/40">
+                <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-2">
+                  Associated Outputs (${relatedItems.length})
+                </div>
+                <ul>${rows}</ul>
+              </div>
+            `;
+          }
+        } catch (_ignore) {
+          // Project detail remains visible even if secondary outputs lookup fails
+        }
+
+        detailContainer.innerHTML = `
+          <div class="mb-8 p-6 rounded-xl bg-blue-50/50 dark:bg-blue-950/20 border border-blue-200 dark:border-blue-900/50">
+            <div class="flex items-center justify-between gap-4 mb-3">
+              <span class="text-[11px] font-mono uppercase tracking-wider text-blue-600 dark:text-blue-400 font-semibold">
+                Selected Project Detail
+              </span>
+              <a href="projects.html" class="text-xs font-mono text-[#6b7280] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white">
+                Clear Selection ×
+              </a>
+            </div>
+            ${renderCard(detail)}
+            ${relatedOutputsMarkup}
+          </div>
+        `;
+        detailContainer.classList.remove('hidden');
+      } catch (err) {
+        detailContainer.innerHTML = `
+          <div class="mb-8 p-4 rounded-xl bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/50 text-xs font-mono text-amber-800 dark:text-amber-300 flex items-center justify-between gap-4">
+            <span>${escapeHtml((err && err.message) || 'Requested research project could not be found.')}</span>
+            <a href="projects.html" class="underline flex-shrink-0">View all projects</a>
+          </div>
+        `;
+        detailContainer.classList.remove('hidden');
+      }
+    }
+
+    loadSingleProjectDetailIfRequested();
     loadProjects();
   });
 })();

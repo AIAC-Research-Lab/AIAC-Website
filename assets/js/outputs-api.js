@@ -106,7 +106,9 @@
       }
 
       const projectBadge = item.project && item.project.title
-        ? `<div class="text-[11px] font-mono text-[#6b7280] dark:text-[#808695]">Project: <span class="text-[#090a0f] dark:text-white">${escapeHtml(item.project.title)}</span></div>`
+        ? (item.project.slug
+            ? `<div class="text-[11px] font-mono text-[#6b7280] dark:text-[#808695]">Project: <a href="projects.html?slug=${encodeURIComponent(item.project.slug)}" class="text-[#090a0f] dark:text-white hover:text-blue-600 dark:hover:text-blue-400 hover:underline">${escapeHtml(item.project.title)}</a></div>`
+            : `<div class="text-[11px] font-mono text-[#6b7280] dark:text-[#808695]">Project: <span class="text-[#090a0f] dark:text-white">${escapeHtml(item.project.title)}</span></div>`)
         : '';
 
       const actionLinks = [];
@@ -164,7 +166,9 @@
             </div>
 
             <h2 class="text-base font-medium text-[#090a0f] dark:text-white leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
-              ${escapeHtml(item.title || 'Untitled Research Output')}
+              ${item.slug || item.id
+                ? `<a href="outputs.html?${item.slug ? `slug=${encodeURIComponent(item.slug)}` : `id=${encodeURIComponent(item.id)}`}" class="hover:text-blue-600 dark:hover:text-blue-400 transition">${escapeHtml(item.title || 'Untitled Research Output')}</a>`
+                : escapeHtml(item.title || 'Untitled Research Output')}
             </h2>
 
             <div class="text-xs font-mono text-[#6b7280] dark:text-[#808695]">
