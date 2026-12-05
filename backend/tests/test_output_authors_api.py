@@ -201,6 +201,60 @@ class TestOutputAuthorsAPI(unittest.TestCase):
         # Unknown person outputs returns 404
         self.assertEqual(self.client.get(f"/api/v1/people/{uuid4()}/outputs").status_code, 404)
 
+    def test_author_mutations_enforce_admin_or_faculty_rbac(self):
+        payload = {"person_id": self.db.person_1_id, "author_order": 1}
+        self.assertEqual(
+            self.client.post(f"/api/v1/outputs/{self.output['id']}/authors", json=payload).status_code,
+            401,
+        )
+        self.assertEqual(
+            self.client.post(
+                f"/api/v1/outputs/{self.output['id']}/authors",
+                json=payload,
+                headers=self.student_headers,
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.post(
+                f"/api/v1/outputs/{self.output['id']}/authors",
+                json=payload,
+                headers={"Authorization": "Bearer spoofed-token"},
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.post(
+                f"/api/v1/outputs/{self.output['id']}/authors",
+                json=payload,
+                headers={"Authorization": "Bearer faculty-token"},
+            ).status_code,
+            201,
+        )
+        self.assertEqual(
+            self.client.put(
+                f"/api/v1/outputs/{self.output['id']}/authors",
+                json={"authors": [payload]},
+                headers=self.student_headers,
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.patch(
+                f"/api/v1/outputs/{self.output['id']}/authors/reorder",
+                json={"authors": [payload]},
+                headers=self.student_headers,
+            ).status_code,
+            403,
+        )
+        self.assertEqual(
+            self.client.delete(
+                f"/api/v1/outputs/{self.output['id']}/authors/{self.db.person_1_id}",
+                headers=self.student_headers,
+            ).status_code,
+            403,
+        )
+
 
 if __name__ == "__main__":
     unittest.main()

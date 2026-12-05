@@ -217,6 +217,28 @@ class TestStorageUploadsAPI(unittest.TestCase):
         )
         self.assertEqual(forbidden.status_code, 403)
 
+        spoofed = self.client.post(
+            f"/api/v1/outputs/{self.output['id']}/upload-pdf",
+            files={"file": ("paper.pdf", SAMPLE_PDF_BYTES, "application/pdf")},
+            headers={"Authorization": "Bearer spoofed-token"},
+        )
+        self.assertEqual(spoofed.status_code, 403)
+
+        faculty_ok = self.client.post(
+            f"/api/v1/outputs/{self.output['id']}/upload-pdf",
+            files={"file": ("faculty-paper.pdf", SAMPLE_PDF_BYTES, "application/pdf")},
+            headers=self.faculty_headers,
+        )
+        self.assertEqual(faculty_ok.status_code, 200)
+        self.assertIn("token=signed-", faculty_ok.json()["signed_url"])
+
+    def test_service_role_key_not_exposed_in_frontend_js(self):
+        js_dir = BACKEND_DIR.parent / "assets" / "js"
+        for js_file in js_dir.glob("*.js"):
+            content = js_file.read_text(encoding="utf-8")
+            self.assertNotIn("SUPABASE_SERVICE_ROLE_KEY", content)
+            self.assertNotIn("service_role", content)
+
     def test_upload_rejects_invalid_file_type_and_fake_pdf_magic_bytes(self):
         bad_ext = self.client.post(
             f"/api/v1/outputs/{self.output['id']}/upload-pdf",

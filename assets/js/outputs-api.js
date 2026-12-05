@@ -144,9 +144,10 @@
       }
 
       if (!hasPdf && !codeUrl && !demoUrl) {
+        const noLinksLabel = item.status === 'published' ? 'No External Links' : 'Archived / Draft';
         actionLinks.push(`
           <span class="text-[11px] font-mono text-[#9ca3af] dark:text-[#555b68] border border-[#e5e7eb] dark:border-[#1e2027] px-2.5 py-1 rounded bg-[#f9fafb] dark:bg-[#111216]">
-            Archived / Draft
+            ${noLinksLabel}
           </span>
         `);
       }

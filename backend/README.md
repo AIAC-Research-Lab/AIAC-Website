@@ -339,9 +339,32 @@ curl.exe -X POST "http://127.0.0.1:8000/api/v1/outputs/<OUTPUT_UUID>/upload-pdf"
 
 The backend does **not** automatically create buckets and strictly enforces **private** Storage mode (`SUPABASE_STORAGE_PUBLIC=true` is rejected with `503 Service Unavailable`). Signed PDF URLs are only generated when `outputs.status == "published"` (all other statuses receive `403 Forbidden` on `GET /api/v1/outputs/{output_id}/pdf`, and draft uploads return `signed_url: null`). Before using `/api/v1/outputs/{output_id}/upload-pdf`, the Supabase administrator must:
 
-1. Create a **private** Storage bucket named `research-pdfs` (or configure `SUPABASE_STORAGE_BUCKET` in `backend/.env`).
-2. Configure Storage RLS policies on `storage.objects` allowing `SELECT`/`INSERT`/`DELETE` only for authenticated users with `(auth.jwt() -> 'app_metadata' ->> 'role') IN ('admin', 'faculty')`.
-3. Keep `SUPABASE_STORAGE_PUBLIC=false` so `outputs.pdf_url` stores the non-expiring canonical authenticated object URL and `GET /api/v1/outputs/{output_id}/pdf` issues short-lived signed URLs on demand using `SUPABASE_SIGNED_URL_TTL_SECONDS`.
+1. Create a **private** Storage bucket named `research-pdfs` (with 20 MiB limit and `application/pdf` MIME restriction; see [research_pdfs_storage_policies_review.sql](docs/research_pdfs_storage_policies_review.sql)).
+2. Configure Storage RLS policies on `storage.objects` allowing `SELECT`/`INSERT`/`UPDATE`/`DELETE` only for authenticated users with `(auth.jwt() -> 'app_metadata' ->> 'role') IN ('admin', 'faculty')` and zero `anon` policies.
+3. Keep `SUPABASE_STORAGE_PUBLIC=false` and configure `SUPABASE_SERVICE_ROLE_KEY` in `backend/.env` so `outputs.pdf_url` stores the non-expiring canonical authenticated object URL and `GET /api/v1/outputs/{output_id}/pdf` issues short-lived signed URLs on demand using `SUPABASE_SIGNED_URL_TTL_SECONDS`.
+
+### Live Supabase Testing Instructions & Integration Checklist
+
+Once `backend/.env` is populated with live `AIAC-Research-Lab-Dev` credentials (`SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET=research-pdfs`, `SUPABASE_STORAGE_PUBLIC=false`):
+
+1. **Start Backend & Verify Health:**
+   ```powershell
+   python -m uvicorn app.main:app --reload --host 127.0.0.1 --port 8000
+   curl.exe "http://127.0.0.1:8000/health"
+   ```
+   Confirm `"database_configured": true`.
+2. **Verify Public Read Endpoints:**
+   - `GET /api/v1/projects` and `GET /api/v1/outputs` return HTTP `200` (and unpublished outputs return `pdf_url: null`).
+3. **Verify Auth & Role Enforcement:**
+   - Unauthenticated `POST /api/v1/projects` returns `401`.
+   - Student-role JWT (`app_metadata.role = "student"`) returns `403`.
+   - Admin/faculty JWT (`app_metadata.role` in `{"admin", "faculty"}`) succeeds (`201`).
+4. **Verify Private PDF Upload & Published-Only Signing:**
+   - Upload a PDF to a `status = "draft"` output → `200`, `signed_url: null`, `expires_in: null`.
+   - `GET /api/v1/outputs/{draft_id}/pdf` → `403 Forbidden`.
+   - Update output status to `"published"`, then call `GET /api/v1/outputs/{id}/pdf` → `200` with working time-limited signed URL (`access_mode: "private"`).
+5. **Verify Frontend Integration (`projects.html` & `outputs.html`):**
+   - Serve root directory (`python -m http.server 5500 --bind 127.0.0.1`) and open `http://127.0.0.1:5500/projects.html`, `outputs.html`, and `publications.html` with zero JS console errors.
 
 ## 9. Running Tests
 
