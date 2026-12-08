@@ -5,7 +5,7 @@ Manages initialization of the Supabase PostgreSQL client.
 
 import logging
 from typing import Optional
-from supabase import create_client, Client
+from supabase import create_client, Client, ClientOptions
 from app.core.config import settings
 
 logger = logging.getLogger("aiac.database")
@@ -82,3 +82,30 @@ def get_supabase_admin_client() -> Client:
         raise RuntimeError(
             "Admin database client initialization failed."
         ) from exc
+
+
+def get_supabase_user_client(access_token: str) -> Client:
+    """
+    Create a per-request Supabase client scoped to an authenticated user's JWT.
+
+    This ensures PostgreSQL Row Level Security (RLS) policies evaluate against
+    the authenticated caller's JWT rather than bypassing RLS.
+    """
+    if not access_token or not access_token.strip():
+        raise ValueError("Access token must not be empty.")
+
+    if not settings.is_supabase_configured:
+        raise RuntimeError(
+            "Supabase client cannot be initialized: missing configuration."
+        )
+
+    try:
+        options = ClientOptions(
+            headers={"Authorization": f"Bearer {access_token.strip()}"},
+            auto_refresh_token=False,
+            persist_session=False,
+        )
+        return create_client(settings.SUPABASE_URL, settings.SUPABASE_KEY, options=options)
+    except Exception as exc:
+        logger.error("Failed to initialize user-scoped Supabase client: %s", type(exc).__name__)
+        raise RuntimeError("Database connection initialization failed.") from exc

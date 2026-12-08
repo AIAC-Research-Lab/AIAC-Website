@@ -153,16 +153,23 @@
     <!-- Institutional Outputs Telemetry Strip -->
     <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
       <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
+        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Total Outputs</div>
+        <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
+          <span id="stat-total-outputs">0</span>
+          <span class="text-xs font-mono text-blue-600 dark:text-blue-400 font-normal">records</span>
+        </div>
+      </div>
+      <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
         <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Preprints & Papers</div>
         <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
-          <span class="stat-counter" data-counter-target="7">7</span>
+          <span id="stat-papers-count">0</span>
           <span class="text-xs font-mono text-blue-600 dark:text-blue-400 font-normal">works</span>
         </div>
       </div>
       <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
         <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Benchmarks</div>
         <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
-          <span class="stat-counter" data-counter-target="4">4</span>
+          <span id="stat-benchmarks-count">0</span>
           <span class="text-xs font-mono text-emerald-500 font-normal">reports</span>
         </div>
       </div>
@@ -173,40 +180,65 @@
           <span class="text-xs font-mono text-purple-500 font-normal">%</span>
         </div>
       </div>
-      <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
-        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Dataset Samples</div>
-        <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
-          <span class="stat-counter" data-counter-target="12">12</span>
-          <span class="text-xs font-mono text-blue-500 font-normal">k+ rows</span>
-        </div>
+    </div>
+
+    <!-- Category Filter Pills & Search -->
+    <div class="mb-10 flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+      <div class="flex flex-wrap items-center gap-2 text-xs font-mono" id="output-filters">
+        <button data-cat="All" class="out-filter-btn px-3 py-1.5 rounded-md bg-[#090a0f] text-white dark:bg-white dark:text-black font-semibold transition">
+          All Outputs
+        </button>
+        <button data-cat="Publications" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
+          Publications
+        </button>
+        <button data-cat="Preprints" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
+          Preprints
+        </button>
+        <button data-cat="Technical Reports" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
+          Technical Reports
+        </button>
+        <button data-cat="Benchmark Reports" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
+          Benchmark Reports
+        </button>
+        <button data-cat="Posters" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
+          Posters
+        </button>
+        <button data-cat="Demos" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
+          Demos
+        </button>
+        <button data-cat="Open Source Releases" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
+          Open Source Releases
+        </button>
+      </div>
+
+      <input
+        type="text"
+        id="outputs-search-input"
+        placeholder="Search outputs..."
+        aria-label="Search research outputs"
+        class="px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-xs font-mono text-[#090a0f] dark:text-white placeholder-[#9ca3af] focus:outline-none focus:ring-2 focus:ring-blue-500 w-full sm:w-60 flex-shrink-0"
+      />
+    </div>
+
+    <!-- Selected Output Detail Container (for ?slug= or ?id= queries) -->
+    <div id="output-detail-panel" class="hidden"></div>
+
+    <!-- Loading State -->
+    <div id="outputs-loading" class="hidden text-center py-12 p-8 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] mb-6" role="status" aria-live="polite">
+      <div class="inline-flex items-center gap-2 text-xs font-mono text-[#6b7280] dark:text-[#808695]">
+        <span class="w-2 h-2 rounded-full bg-blue-500 animate-ping"></span>
+        <span>Loading research outputs from API...</span>
       </div>
     </div>
 
-    <!-- Category Filter Pills -->
-    <div class="mb-10 flex flex-wrap items-center gap-2 text-xs font-mono" id="output-filters">
-      <button data-cat="All" class="out-filter-btn px-3 py-1.5 rounded-md bg-[#090a0f] text-white dark:bg-white dark:text-black font-semibold transition">
-        All Outputs
-      </button>
-      <button data-cat="Publications" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
-        Publications
-      </button>
-      <button data-cat="Preprints" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
-        Preprints
-      </button>
-      <button data-cat="Technical Reports" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
-        Technical Reports
-      </button>
-      <button data-cat="Benchmark Reports" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
-        Benchmark Reports
-      </button>
-      <button data-cat="Posters" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
-        Posters
-      </button>
-      <button data-cat="Demos" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
-        Demos
-      </button>
-      <button data-cat="Open Source Releases" class="out-filter-btn px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-[#4b5563] dark:text-[#9ca3af] hover:text-[#090a0f] dark:hover:text-white transition">
-        Open Source Releases
+    <!-- Error State -->
+    <div id="outputs-error" class="hidden text-center py-12 p-8 rounded-xl bg-red-50/70 dark:bg-red-950/20 border border-red-200 dark:border-red-900/50 mb-6" role="alert">
+      <div class="text-xs font-mono uppercase text-red-600 dark:text-red-400 mb-2">CONNECTION / API ERROR</div>
+      <p id="outputs-error-message" class="text-sm text-red-700 dark:text-red-300 max-w-lg mx-auto mb-4">
+        Unable to load research outputs from the backend.
+      </p>
+      <button id="outputs-retry-btn" type="button" class="px-4 py-1.5 rounded-md text-xs font-mono bg-[#090a0f] text-white dark:bg-white dark:text-black font-medium hover:opacity-90 transition">
+        Retry
       </button>
     </div>
 
@@ -218,9 +250,22 @@
     <!-- Professional Empty State -->
     <div id="empty-state" class="hidden text-center py-16 p-8 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] mt-6">
       <div class="text-xs font-mono uppercase text-[#9ca3af] dark:text-[#555b68] mb-2">INCUBATION STAGE</div>
-      <p class="text-sm text-[#4b5563] dark:text-[#9ca3af] max-w-md mx-auto leading-relaxed">
+      <p id="outputs-empty-message" class="text-sm text-[#4b5563] dark:text-[#9ca3af] max-w-md mx-auto leading-relaxed">
         No formal research outputs have been published in this category yet. Current student investigations are actively in the baseline benchmark and prototype incubation phase.
       </p>
+    </div>
+
+    <!-- Pagination Controls -->
+    <div id="outputs-pagination" class="hidden mt-8 flex items-center justify-between text-xs font-mono text-[#6b7280] dark:text-[#808695]">
+      <span id="outputs-pagination-info"></span>
+      <div class="flex items-center gap-2">
+        <button id="outputs-prev-page" type="button" class="px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] disabled:opacity-40 hover:text-[#090a0f] dark:hover:text-white transition">
+          Previous
+        </button>
+        <button id="outputs-next-page" type="button" class="px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] disabled:opacity-40 hover:text-[#090a0f] dark:hover:text-white transition">
+          Next
+        </button>
+      </div>
     </div>
 
   </main>
@@ -244,87 +289,9 @@
   </footer>
 
   <!-- Scripts -->
-  <script src="assets/js/outputs-data.js"></script>
+  <script src="assets/js/api-config.js"></script>
+  <script src="assets/js/outputs-api.js"></script>
   <script src="assets/js/navbar.js"></script>
   <script src="assets/js/interactions.js"></script>
-  <script>
-    document.addEventListener('DOMContentLoaded', () => {
-      let currentCategory = 'All';
-      const container = document.getElementById('outputs-list');
-      const emptyState = document.getElementById('empty-state');
-      const filterBtns = document.querySelectorAll('.out-filter-btn');
-
-      function renderOutputs() {
-        const items = getOutputsByCategory(currentCategory);
-
-        if (items.length === 0) {
-          container.innerHTML = '';
-          emptyState.classList.remove('hidden');
-          return;
-        }
-
-        emptyState.classList.add('hidden');
-        container.innerHTML = items.map(item => `
-          <div class="spotlight-card pod-editorial-card p-6 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] mb-4 flex flex-col md:flex-row md:items-start justify-between gap-6 group hover:shadow-md transition">
-            <div class="space-y-2 max-w-3xl">
-              <div class="flex flex-wrap items-center gap-2.5 text-xs font-mono">
-                <span class="text-blue-600 dark:text-blue-400 font-semibold uppercase">${item.type}</span>
-                <span class="text-[#d1d5db] dark:text-[#2c303c]">•</span>
-                <span class="text-[#9ca3af] dark:text-[#555b68]">${item.date}</span>
-                <span class="text-[#d1d5db] dark:text-[#2c303c]">•</span>
-                <span class="text-[#6b7280] dark:text-[#808695]">${item.status}</span>
-              </div>
-
-              <h2 class="text-base font-medium text-[#090a0f] dark:text-white leading-snug group-hover:text-blue-600 dark:group-hover:text-blue-400 transition">
-                ${item.title}
-              </h2>
-
-              <div class="text-xs font-mono text-[#6b7280] dark:text-[#808695]">
-                Authors: ${item.authors}
-              </div>
-
-              <p class="text-xs text-[#4b5563] dark:text-[#9ca3af] leading-relaxed pt-1">
-                ${item.summary}
-              </p>
-            </div>
-
-            <!-- Action Link Pill & Copy Citation -->
-            <div class="flex flex-row md:flex-col items-center md:items-end gap-2 flex-shrink-0 pt-1">
-              ${item.links.code ? `
-                <a href="${item.links.code}" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-1.5 text-xs font-mono text-[#090a0f] dark:text-white border border-[#d1d5db] dark:border-[#262626] hover:border-blue-500 hover:text-blue-600 dark:hover:text-blue-400 px-3 py-1.5 rounded-md transition shadow-sm">
-                  <span>Repository</span>
-                  <span class="text-blue-600 dark:text-blue-400">↗</span>
-                </a>
-              ` : `
-                <span class="text-[11px] font-mono text-[#9ca3af] dark:text-[#555b68] border border-[#e5e7eb] dark:border-[#1e2027] px-2.5 py-1 rounded bg-[#f9fafb] dark:bg-[#111216]">
-                  Archived / Draft
-                </span>
-              `}
-              <button onclick="navigator.clipboard && navigator.clipboard.writeText('${item.title.replace(/'/g, "\\'")} (${item.date}). AIAC Research Centre.'); window.showToast && window.showToast('Copied BibTeX citation to clipboard!');" class="inline-flex items-center gap-1.5 text-[11px] font-mono text-[#6b7280] dark:text-[#808695] hover:text-[#090a0f] dark:hover:text-white px-2.5 py-1 rounded border border-[#e5e7eb] dark:border-[#1e2027] bg-white dark:bg-[#111216] transition" title="Copy Citation">
-                <span>Copy BibTeX</span>
-              </button>
-            </div>
-          </div>
-        `).join('');
-      }
-
-      filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          filterBtns.forEach(b => {
-            b.classList.remove('bg-[#090a0f]', 'text-white', 'dark:bg-white', 'dark:text-black', 'font-semibold');
-            b.classList.add('bg-white', 'dark:bg-[#111216]', 'text-[#4b5563]', 'dark:text-[#9ca3af]');
-          });
-
-          btn.classList.add('bg-[#090a0f]', 'text-white', 'dark:bg-white', 'dark:text-black', 'font-semibold');
-          btn.classList.remove('bg-white', 'dark:bg-[#111216]', 'text-[#4b5563]', 'dark:text-[#9ca3af]');
-
-          currentCategory = btn.getAttribute('data-cat');
-          renderOutputs();
-        });
-      });
-
-      renderOutputs();
-    });
-  </script>
 </body>
 </html>

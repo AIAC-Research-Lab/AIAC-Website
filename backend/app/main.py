@@ -7,7 +7,12 @@ from datetime import datetime, timezone
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
+from app.core.exceptions import register_exception_handlers
 from app.routers.applications import router as applications_router
+from app.routers.output_authors import router as output_authors_router
+from app.routers.outputs import router as outputs_router
+from app.routers.projects import router as projects_router
+from app.routers.uploads import router as uploads_router
 
 # Initialize the FastAPI application
 app = FastAPI(
@@ -18,13 +23,15 @@ app = FastAPI(
     redoc_url="/redoc",
 )
 
+register_exception_handlers(app)
+
 # Configure CORS (Cross-Origin Resource Sharing)
 # Allowed origins are loaded from environment variables (ALLOWED_ORIGINS)
 app.add_middleware(
     CORSMiddleware,
     allow_origins=settings.ALLOWED_ORIGINS,
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
 )
 
@@ -60,6 +67,10 @@ def health_check():
 
 # ==============================================================================
 app.include_router(applications_router)
+app.include_router(projects_router)
+app.include_router(outputs_router)
+app.include_router(output_authors_router)
+app.include_router(uploads_router)
 # ==============================================================================
 # When new modules are added, import and register their routers here:
 #
