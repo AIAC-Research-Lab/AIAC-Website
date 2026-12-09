@@ -347,7 +347,7 @@ const PODS_DATA = [
     name: "Systems, HPC & MLOps",
     shortFocus: "Runs the foundation the other pods depend on: shared GPUs, automated tests and repeatable ML pipelines.",
     description: "Runs the foundation the other pods depend on: shared GPUs, automated tests and repeatable ML pipelines.",
-    guides: ["Indrakumar D R"],
+    guides: ["Dr. Satish Kumar T"],
     directions: ["GPU infrastructure", "Central GPU queues", "Automated testbeds", "CI/CD", "Reproducible ML systems"],
     icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>`,
     topSuggestions: [
