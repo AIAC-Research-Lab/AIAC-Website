@@ -22,4 +22,8 @@ __pycache__/
 .coverage
 
 
+# Local AI agent configuration
+.agent/
+
+# Local IDE configuration
 .vscode/
