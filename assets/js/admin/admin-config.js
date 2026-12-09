@@ -26,17 +26,36 @@
 })(typeof self !== 'undefined' ? self : this, function () {
   'use strict';
 
+  const configuredApiUrl =
+    typeof window !== 'undefined' &&
+    typeof window.AIAC_API_BASE_URL === 'string' &&
+    window.AIAC_API_BASE_URL.trim()
+      ? window.AIAC_API_BASE_URL.trim()
+      : '';
+  const isLocalHost =
+    typeof window !== 'undefined' &&
+    ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const defaultApiHost =
+    typeof window === 'undefined'
+      ? ''
+      : isLocalHost
+        ? `${window.location.protocol}//${window.location.hostname}:8000`
+        : window.location.origin;
+  const apiHost = (configuredApiUrl || defaultApiHost)
+    .replace(/\/api\/v1\/?$/, '')
+    .replace(/\/+$/, '');
+
   const CONFIG = {
     // 1. Environment & Mode Flags
     ENVIRONMENT: 'development',
     USE_MOCK: true, // Set to false once Member 1's FastAPI server is running
     API_VERSION: 'v1',
 
-    // 2. Server Connection Endpoints (FastAPI Backend Placeholder)
-    API_HOST: 'http://localhost:8000',
+    // 2. Server Connection Endpoints
+    API_HOST: apiHost,
     API_BASE_PATH: '/api/v1',
 
-    // Full computed Base URL: http://localhost:8000/api/v1
+    // Full computed base URL uses the configured backend or current origin.
     get API_BASE_URL() {
       return this.API_HOST + this.API_BASE_PATH;
     },

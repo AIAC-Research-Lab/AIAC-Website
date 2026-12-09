@@ -6,6 +6,7 @@ for the API endpoints.
 """
 
 from app.schemas.application import ApplicationCreate
+from app.schemas.contact import ContactCreate
 from app.schemas.output import (
     OutputAuthorSummary,
     OutputCreate,
@@ -38,9 +39,11 @@ from app.schemas.project import (
     ProjectUpdate,
 )
 from app.schemas.upload import PdfAccessResponse, PdfUploadResponse
+from app.schemas.update import UpdateListResponse, UpdateResponse
 
 __all__ = [
     "ApplicationCreate",
+    "ContactCreate",
     "ProjectStatus",
     "PodSummary",
     "ProjectLinks",
@@ -68,4 +71,6 @@ __all__ = [
     "PersonOutputsResponse",
     "PdfUploadResponse",
     "PdfAccessResponse",
+    "UpdateResponse",
+    "UpdateListResponse",
 ]

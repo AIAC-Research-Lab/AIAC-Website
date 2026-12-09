@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#f8fafc" />
+  <title>Contact — AIAC Research Lab</title>
+  <link rel="icon" type="image/png" href="assets/images/aiac_logo.png">
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            brand: {
+              50: '#eff6ff',
+              500: '#3b82f6',
+              600: '#2563eb',
+              700: '#1d4ed8',
+            }
+          }
+        }
+      }
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@300;400;500;600;700&family=Geist+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/site.css">
+  <script src="assets/js/theme.js"></script>
+</head>
+<body class="bg-[#f8fafc] text-[#334155] dark:bg-[#070b14] dark:text-[#94a3b8] antialiased min-h-screen flex flex-col">
+  <div class="fixed inset-0 bg-grid-pattern pointer-events-none -z-20"></div>
+  <div class="fixed inset-0 glow-radial pointer-events-none -z-10"></div>
+
+  <div class="institutional-strip border-b border-[#e2e8f0]/40 dark:border-[#1e293b]/60 py-1.5 px-6">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-1 text-center sm:text-left">
+      <div>AIAC RESEARCH LAB · CSE DIVISION 2 · H1 2026–27</div>
+      <div class="flex items-center gap-2 text-[#64748b] dark:text-[#94a3b8]">
+        <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
+        <span>PROGRAM INFORMATION · H1 2026–27</span>
+      </div>
+    </div>
+  </div>
+
+  <header class="border-b border-[#e2e8f0] dark:border-[#1e293b] sticky top-0 bg-[#f8fafc]/90 dark:bg-[#070b14]/90 backdrop-blur-xl z-50 transition-colors">
+    <div class="max-w-6xl mx-auto px-6 h-16 flex items-center justify-between">
+      <a href="index.html" class="flex items-center gap-3 group rounded p-1">
+        <span class="w-5 h-5 bg-[#091124] dark:bg-white rounded-sm flex items-center justify-center text-white dark:text-black font-bold text-xs">▲</span>
+        <span class="text-sm font-semibold tracking-tight text-[#091124] dark:text-white">AIAC <span class="text-[#64748b] font-normal font-mono text-xs">/ LAB</span></span>
+      </a>
+      <nav class="hidden md:flex items-center space-x-6 text-xs font-medium text-[#64748b] dark:text-[#94a3b8]">
+        <a href="index.html" class="hover:text-[#091124] dark:hover:text-white transition py-1">Overview</a>
+        <a href="research.html" class="hover:text-[#091124] dark:hover:text-white transition py-1">Research</a>
+        <a href="pods.html" class="hover:text-[#091124] dark:hover:text-white transition py-1">Pods</a>
+        <a href="projects.html" class="hover:text-[#091124] dark:hover:text-white transition py-1">Projects</a>
+        <a href="outputs.html" class="hover:text-[#091124] dark:hover:text-white transition py-1">Outputs</a>
+        <a href="people.html" class="hover:text-[#091124] dark:hover:text-white transition py-1">People</a>
+        <a href="reproducibility.html" class="hover:text-[#091124] dark:hover:text-white transition py-1">Reproducibility</a>
+        <a href="updates.html" class="hover:text-[#091124] dark:hover:text-white transition py-1">Updates</a>
+      </nav>
+      <div class="flex items-center gap-2.5">
+        <button data-search-trigger class="inline-flex items-center gap-2 px-2.5 py-1.5 rounded-md border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] text-[#475569] dark:text-[#94a3b8] hover:text-[#091124] dark:hover:text-white hover:border-[#cbd5e1] dark:hover:border-[#334155] text-xs font-mono transition focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" title="Quick Search (Ctrl+K / Cmd+K)">
+          <svg class="w-3.5 h-3.5 text-blue-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/>
+          </svg>
+          <span class="hidden sm:inline text-[11px]">Search</span>
+          <kbd class="hidden md:inline-block text-[9px] bg-[#f1f5f9] dark:bg-[#1e293b] px-1 py-0.5 rounded text-[#64748b] dark:text-[#94a3b8] border border-[#e2e8f0] dark:border-[#334155]">⌘K</kbd>
+        </button>
+        <button id="theme-toggle" data-theme-toggle class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-md border border-[#e2e8f0] dark:border-[#1e293b] bg-white dark:bg-[#0f172a] text-[#475569] dark:text-[#94a3b8] hover:text-[#091124] dark:hover:text-white hover:border-[#cbd5e1] dark:hover:border-[#334155] text-xs font-mono transition focus:outline-none focus:ring-2 focus:ring-blue-500 shadow-sm" aria-label="Toggle theme">
+          <svg class="theme-icon-dark w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M20.354 15.354A9 9 0 018.646 3.646 9.003 9.003 0 0012 21a9.003 9.003 0 008.354-5.646z"/>
+          </svg>
+          <svg class="theme-icon-light hidden w-3.5 h-3.5 text-amber-400" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 3v1m0 16v1m9-9h-1M4 9h1m15.364 6.364l-.707-.707M6.343 6.343l-.707-.707m12.728 0l-.707.707M6.343 17.657l-.707.707M16 12a4 4 0 11-8 0 4 4 0 018 0z"/>
+          </svg>
+          <span class="theme-label hidden sm:inline text-[11px]">Theme</span>
+        </button>
+        <a href="intake.html" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono font-medium text-white bg-[#091124] hover:bg-[#1e293b] dark:bg-[#1e293b] dark:hover:bg-[#334155] border border-[#091124] dark:border-[#334155] px-3.5 py-1.5 rounded-md transition shadow-sm hover:shadow-md">
+          <span>First Cohort</span>
+          <span class="text-[#94a3b8]">→</span>
+        </a>
+        <button id="mobile-menu-button" type="button" class="md:hidden p-2 rounded-md border border-[#e2e8f0] dark:border-[#1e293b] text-[#475569] dark:text-[#94a3b8] focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Open navigation menu" aria-expanded="false">
+          <svg id="menu-open-icon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"/></svg>
+          <svg id="menu-close-icon" class="w-4 h-4 hidden" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12"/></svg>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="hidden md:hidden border-b border-[#e2e8f0] dark:border-[#1e293b] bg-[#ffffff] dark:bg-[#0c1220] px-6 py-4 space-y-3">
+      <nav class="flex flex-col space-y-3 text-xs font-medium text-[#475569] dark:text-[#94a3b8]">
+        <a href="index.html" class="hover:text-blue-600 dark:hover:text-white transition py-1">Overview</a>
+        <a href="research.html" class="hover:text-blue-600 dark:hover:text-white transition py-1">Research</a>
+        <a href="pods.html" class="hover:text-blue-600 dark:hover:text-white transition py-1">Pods</a>
+        <a href="projects.html" class="hover:text-blue-600 dark:hover:text-white transition py-1">Projects</a>
+        <a href="outputs.html" class="hover:text-blue-600 dark:hover:text-white transition py-1">Outputs</a>
+        <a href="people.html" class="hover:text-blue-600 dark:hover:text-white transition py-1">People</a>
+        <a href="reproducibility.html" class="hover:text-blue-600 dark:hover:text-white transition py-1">Reproducibility</a>
+        <a href="updates.html" class="hover:text-blue-600 dark:hover:text-white transition py-1">Updates</a>
+      </nav>
+      <div class="pt-3 border-t border-[#e2e8f0] dark:border-[#1e293b] flex items-center justify-between">
+        <a href="intake.html" class="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-white bg-[#091124] dark:bg-[#1e293b] border border-transparent dark:border-[#334155] px-3.5 py-1.5 rounded-md">
+          <span>First Cohort</span>
+          <span>→</span>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main class="max-w-4xl mx-auto px-6 py-12 sm:py-16 flex-grow w-full">
+    <div class="mb-9">
+      <div class="text-[11px] font-mono text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-3">AIAC RESEARCH LAB // CONTACT</div>
+      <h1 class="text-3xl sm:text-5xl font-medium tracking-tight text-[#091124] dark:text-white mb-4">Get in touch</h1>
+      <p class="text-sm sm:text-base text-[#475569] dark:text-[#94a3b8] max-w-2xl leading-relaxed">
+        Send a question about our research, projects, or student opportunities. The AIAC team will follow up using the email address you provide.
+      </p>
+    </div>
+
+    <form id="contact-form" class="p-6 sm:p-9 rounded-xl bg-white dark:bg-[#0c1222] border border-[#e2e8f0] dark:border-[#1e293b] shadow-sm space-y-6">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
+        <label class="block text-xs font-medium text-[#334155] dark:text-[#cbd5e1]">
+          Name <span class="text-blue-600" aria-hidden="true">*</span>
+          <input name="name" type="text" autocomplete="name" required minlength="1" maxlength="120" class="mt-2 w-full rounded-md border border-[#cbd5e1] dark:border-[#334155] bg-white dark:bg-[#070b14] px-3 py-2.5 text-sm text-[#091124] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </label>
+        <label class="block text-xs font-medium text-[#334155] dark:text-[#cbd5e1]">
+          Email <span class="text-blue-600" aria-hidden="true">*</span>
+          <input name="email" type="email" autocomplete="email" required maxlength="254" class="mt-2 w-full rounded-md border border-[#cbd5e1] dark:border-[#334155] bg-white dark:bg-[#070b14] px-3 py-2.5 text-sm text-[#091124] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </label>
+        <label class="block text-xs font-medium text-[#334155] dark:text-[#cbd5e1] sm:col-span-2">
+          Subject <span class="text-blue-600" aria-hidden="true">*</span>
+          <input name="subject" type="text" required maxlength="160" class="mt-2 w-full rounded-md border border-[#cbd5e1] dark:border-[#334155] bg-white dark:bg-[#070b14] px-3 py-2.5 text-sm text-[#091124] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500">
+        </label>
+        <label class="block text-xs font-medium text-[#334155] dark:text-[#cbd5e1] sm:col-span-2">
+          Message <span class="text-blue-600" aria-hidden="true">*</span>
+          <textarea name="message" required minlength="10" maxlength="5000" rows="6" class="mt-2 w-full rounded-md border border-[#cbd5e1] dark:border-[#334155] bg-white dark:bg-[#070b14] px-3 py-2.5 text-sm text-[#091124] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" aria-describedby="message-help"></textarea>
+          <span id="message-help" class="block mt-1 text-[11px] font-normal text-[#64748b] dark:text-[#94a3b8]">10–5000 characters.</span>
+        </label>
+      </div>
+
+      <div class="absolute -left-[9999px]" aria-hidden="true">
+        <label for="contact-website">Leave this field empty</label>
+        <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off">
+      </div>
+
+      <div class="border-t border-[#e2e8f0] dark:border-[#1e293b] pt-6">
+        <div id="contact-status" role="status" aria-live="polite" class="hidden mb-5 rounded-md border px-4 py-3 text-sm"></div>
+        <button type="submit" class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-md bg-[#091124] text-white hover:bg-[#1e293b] dark:bg-white dark:text-black font-semibold text-xs font-mono transition shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-[#0c1222]">
+          <span>SEND MESSAGE</span><span aria-hidden="true">→</span>
+        </button>
+      </div>
+    </form>
+  </main>
+
+  <footer class="border-t border-[#e2e8f0] dark:border-[#1e293b] py-8 text-xs text-[#64748b] dark:text-[#94a3b8] font-mono">
+    <div class="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row justify-between gap-3">
+      <span class="text-[#091124] dark:text-white">AIAC LAB <span class="font-normal text-[#64748b]">/ Contact</span></span>
+      <a href="index.html" class="hover:text-blue-600 dark:hover:text-blue-400 transition">Return to overview →</a>
+    </div>
+  </footer>
+
+  <script src="assets/js/api-config.js"></script>
+  <script src="assets/js/navbar.js"></script>
+  <script src="assets/js/interactions.js"></script>
+  <script src="assets/js/contact-form.js"></script>
+</body>
+</html>

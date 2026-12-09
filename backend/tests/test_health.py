@@ -14,6 +14,7 @@ if str(BACKEND_DIR) not in sys.path:
 
 from fastapi.testclient import TestClient
 from app.main import app
+from app.core.config import settings
 
 
 class TestHealthEndpoints(unittest.TestCase):
@@ -41,6 +42,48 @@ class TestHealthEndpoints(unittest.TestCase):
         self.assertEqual(data["message"], "AIAC Backend is running smoothly")
         self.assertIn("timestamp", data)
         self.assertIn("database_configured", data)
+
+    def test_api_cors_allows_configured_origin_and_rejects_other_origin(self):
+        configured_origin = settings.ALLOWED_ORIGINS[0]
+        headers = {
+            "Origin": configured_origin,
+            "Access-Control-Request-Method": "POST",
+            "Access-Control-Request-Headers": "content-type",
+        }
+
+        allowed = self.client.options("/api/v1/contact", headers=headers)
+        self.assertEqual(allowed.status_code, 200)
+        self.assertEqual(
+            allowed.headers.get("access-control-allow-origin"),
+            configured_origin,
+        )
+
+        rejected = self.client.options(
+            "/api/v1/contact",
+            headers={**headers, "Origin": "https://untrusted.example"},
+        )
+        self.assertEqual(rejected.status_code, 400)
+        self.assertNotIn("access-control-allow-origin", rejected.headers)
+
+    def test_api_cors_allows_frontend_on_port_5501(self):
+        origin = "http://127.0.0.1:5501"
+        self.assertIn(origin, settings.ALLOWED_ORIGINS)
+
+        response = self.client.options(
+            "/api/v1/projects",
+            headers={
+                "Origin": origin,
+                "Access-Control-Request-Method": "GET",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(response.headers.get("access-control-allow-origin"), origin)
+
+    def test_invalid_api_route_returns_404(self):
+        response = self.client.get("/api/v1/does-not-exist")
+
+        self.assertEqual(response.status_code, 404)
 
 
 if __name__ == "__main__":

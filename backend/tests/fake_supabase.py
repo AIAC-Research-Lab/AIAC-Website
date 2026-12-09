@@ -199,6 +199,21 @@ class _FakeTableQuery:
                         "badge": pod["badge"],
                         "name": pod["name"],
                     }
+        elif self.table_name == "updates" and "pods(" in self._select_expr:
+            pods_by_id = {str(p["id"]): deepcopy(p) for p in self.db.tables["pods"]}
+            for r in result:
+                pod = pods_by_id.get(str(r.get("pod_id")))
+                r["pods"] = (
+                    {
+                        "id": pod["id"],
+                        "slug": pod["slug"],
+                        "number": pod["number"],
+                        "badge": pod["badge"],
+                        "name": pod["name"],
+                    }
+                    if pod
+                    else None
+                )
         return result
 
     def execute(self) -> _FakeResult:
@@ -231,7 +246,25 @@ class _FakeTableQuery:
                     record.setdefault("id", str(uuid4()))
                     record.setdefault("created_at", now_iso)
                     record.setdefault("updated_at", now_iso)
-                if self.table_name == "projects":
+                if self.table_name == "student_applications":
+                    record.setdefault("id", str(uuid4()))
+                    record.setdefault("intake_cycle", "Cycle 2026.1")
+                    record.setdefault("submitted_at", now_iso)
+                    if any(
+                        existing.get("intake_cycle") == record["intake_cycle"]
+                        and (
+                            existing.get("usn") == record.get("usn")
+                            or existing.get("college_email") == record.get("college_email")
+                        )
+                        for existing in rows
+                    ):
+                        raise APIError(
+                            {
+                                "code": "23505",
+                                "message": "duplicate student application",
+                            }
+                        )
+                elif self.table_name == "projects":
                     record.setdefault("tech_stack", [])
                     if any(r["slug"] == record["slug"] for r in rows):
                         raise APIError({"code": "23505", "message": "duplicate key value violates unique constraint uq_projects_slug"})
@@ -374,6 +407,36 @@ class FakeSupabaseClient:
             "projects": [],
             "outputs": [],
             "output_authors": [],
+            "updates": [
+                {
+                    "id": "cccccccc-cccc-cccc-cccc-ccccccccccc1",
+                    "slug": "aiac-research-workshop",
+                    "display_date": "April 2026",
+                    "published_date": "2026-04-15",
+                    "category": "Workshop",
+                    "title": "AIAC Research Workshop",
+                    "description": "A public workshop update.",
+                    "pod_id": self.pod_1_id,
+                    "tag": "Workshop",
+                    "created_at": "2026-04-15T10:00:00+00:00",
+                    "is_published": True,
+                },
+                {
+                    "id": "cccccccc-cccc-cccc-cccc-ccccccccccc2",
+                    "slug": "draft-announcement",
+                    "display_date": "May 2026",
+                    "published_date": "2026-05-01",
+                    "category": "Announcement",
+                    "title": "Draft announcement",
+                    "description": "This update is not public.",
+                    "pod_id": None,
+                    "tag": "Announcement",
+                    "created_at": "2026-05-01T10:00:00+00:00",
+                    "is_published": False,
+                },
+            ],
+            "contact_messages": [],
+            "student_applications": [],
         }
         self.auth = _FakeAuth()
         self.storage = _FakeStorage()

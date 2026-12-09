@@ -1,6 +1,7 @@
 
 from typing import Literal
 from pydantic import BaseModel, Field, field_validator, ConfigDict
+from app.schemas.common import normalize_email_address
 
 
 class ApplicationCreate(BaseModel):
@@ -59,9 +60,7 @@ class ApplicationCreate(BaseModel):
     @classmethod
     def normalize_email(cls, value):
         if isinstance(value, str):
-            value = value.strip().lower()
-            if not value:
-                raise ValueError("College email cannot be empty.")
+            value = normalize_email_address(value, "College email")
         return value
 
     @field_validator("github_url", mode="before")

@@ -1,18 +1,22 @@
 /**
  * AIAC Research Centre - Shared Frontend API Configuration & Helpers
  *
- * Centralizes the backend API base URL (defaulting to http://127.0.0.1:8000 for
- * local development), safe HTML escaping, URL sanitization, and JSON fetch helpers.
- * Never store private Supabase keys or service-role credentials here.
+ * Centralizes the backend API base URL, safe HTML escaping, URL sanitization,
+ * and JSON fetch helpers. Never store private Supabase credentials here.
  */
 (function () {
   'use strict';
 
   const metaOverride = document.querySelector('meta[name="aiac-api-base-url"]');
+  const isLocalHost = ['localhost', '127.0.0.1'].includes(window.location.hostname);
+  const defaultBaseUrl =
+    isLocalHost && window.location.port !== '8000'
+      ? `${window.location.protocol}//${window.location.hostname}:8000`
+      : window.location.origin;
   const configuredBaseUrl =
     (typeof window.AIAC_API_BASE_URL === 'string' && window.AIAC_API_BASE_URL.trim()) ||
     (metaOverride && metaOverride.getAttribute('content') && metaOverride.getAttribute('content').trim()) ||
-    'http://127.0.0.1:8000';
+    defaultBaseUrl;
 
   const API_BASE_URL = configuredBaseUrl.replace(/\/+$/, '');
 

@@ -12,6 +12,8 @@ Current functionality:
 
 - Supabase PostgreSQL integration
 - Student application submission
+- Contact message submission with validation and honeypot spam protection
+- Public listing of published updates, events, and announcements
 - Input validation and duplicate application protection
 - Research Projects CRUD, search, filtering, sorting, and pagination (`public.projects`)
 - Publications & Research Outputs CRUD, filtering, sorting, and pagination (`public.outputs`)
@@ -39,23 +41,29 @@ backend/
 │   │   └── __init__.py
 │   ├── routers/
 │   │   ├── applications.py
+│   │   ├── contact.py
 │   │   ├── output_authors.py
 │   │   ├── outputs.py
 │   │   ├── projects.py
+│   │   ├── updates.py
 │   │   └── uploads.py
 │   ├── schemas/
 │   │   ├── application.py
 │   │   ├── common.py
+│   │   ├── contact.py
 │   │   ├── output.py
 │   │   ├── output_author.py
 │   │   ├── project.py
+│   │   ├── update.py
 │   │   └── upload.py
 │   ├── services/
 │   │   ├── application_service.py
+│   │   ├── contact_service.py
 │   │   ├── output_author_service.py
 │   │   ├── output_service.py
 │   │   ├── project_service.py
-│   │   └── storage_service.py
+│   │   ├── storage_service.py
+│   │   └── update_service.py
 │   └── utils/
 │       ├── output_status.py
 │       └── slug.py
@@ -63,17 +71,20 @@ backend/
 │   ├── member4_test_seed.sql
 │   └── research_pdfs_storage_policies_review.sql
 ├── migrations/
-│   └── 001_initial_schema.sql
+│   ├── 001_initial_schema.sql
+│   └── 002_contact_and_published_updates.sql
 ├── tests/
 │   ├── fake_supabase.py
 │   ├── test_health.py
 │   ├── test_application_validation.py
 │   ├── test_application_api.py
+│   ├── test_contact_api.py
 │   ├── test_core_config_and_exceptions.py
 │   ├── test_projects_api.py
 │   ├── test_outputs_api.py
 │   ├── test_output_authors_api.py
-│   └── test_storage_uploads_api.py
+│   ├── test_storage_uploads_api.py
+│   └── test_updates_api.py
 ├── .env.example
 ├── requirements.txt
 └── README.md
@@ -91,7 +102,7 @@ backend/
 
 ## 4. Database
 
-The Supabase database contains 13 tables:
+The initial migration creates 13 tables. Migration `002_contact_and_published_updates.sql` adds the private `contact_messages` table and a publication flag to `updates`.
 
 - pods
 - milestone_definitions
@@ -106,12 +117,16 @@ The Supabase database contains 13 tables:
 - output_authors
 - updates
 - student_applications
+- contact_messages
 
-Row Level Security (RLS) is enabled on all 13 tables.
+Row Level Security (RLS) is enabled on all tables.
 
 The `student_applications` table contains private application information. Its access is restricted through database policies. The backend uses a service-role client for application submission.
+The `contact_messages` table is private: `PUBLIC`, `anon`, and `authenticated` receive no table privileges or RLS policies; only trusted backend operations use the service-role client. The public Updates API returns only rows where `is_published = true`.
 
 The service-role key must remain private and must never be exposed in frontend code or committed to Git.
+
+Apply migrations in numerical order using the Supabase SQL Editor or your approved migration process. Migration `002` must be applied before using the Contact or Updates endpoints.
 
 ## 5. Installation
 
@@ -197,6 +212,8 @@ Stop the server using `Ctrl + C`.
 | GET | `/` | Public | Returns API information |
 | GET | `/health` | Public | Returns backend status and Supabase configuration indicator |
 | POST | `/api/v1/applications/` | Public | Submits a student application |
+| POST | `/api/v1/contact` | Public | Submits a private contact message |
+| GET | `/api/v1/updates` | Public | Lists published updates, events, and announcements |
 | POST | `/api/v1/projects` | Admin / Faculty | Create a research project |
 | GET | `/api/v1/projects` | Public | List/search/filter/paginate projects |
 | GET | `/api/v1/projects/{project_id}` | Public | Get a project by UUID |
@@ -220,6 +237,10 @@ Stop the server using `Ctrl + C`.
 | GET | `/api/v1/people/{person_id}/outputs` | Public | List all outputs authored by a researcher |
 | POST | `/api/v1/outputs/{output_id}/upload-pdf` | Admin / Faculty | Upload PDF paper/report to private `research-pdfs` bucket (`signed_url` returned only when `status == "published"`) |
 | GET | `/api/v1/outputs/{output_id}/pdf` | Public | Retrieve short-lived signed URL (or external link) for `published` outputs; returns `403` for all other statuses |
+
+`GET /api/v1/updates` returns `{ "items": [...], "total": n }`. It accepts an optional `category` (`Research Update`, `Engineering Update`, `Workshop`, `Event`, `Announcement`, or `Milestone`) and a `limit` from 1 to 100. Unpublished rows are excluded by both the query and RLS.
+
+`POST /api/v1/contact` accepts `name`, `email`, `subject`, and `message`. The hidden `website` honeypot field is optional and must remain empty. A successful request returns `201 Created`; invalid requests return `422`, and unavailable database configuration returns `503`. The endpoint stores only validated fields and never returns stored contact details. Deployment-level rate limiting or a managed CAPTCHA can be added if the site experiences automated abuse.
 
 ### Application submission responses
 
@@ -369,7 +390,16 @@ Once `backend/.env` is populated with live `AIAC-Research-Lab-Dev` credentials (
    - `GET /api/v1/outputs/{draft_id}/pdf` → `403 Forbidden`.
    - Update output status to `"published"`, then call `GET /api/v1/outputs/{id}/pdf` → `200` with working time-limited signed URL (`access_mode: "private"`).
 5. **Verify Frontend Integration (`projects.html` & `outputs.html`):**
-   - Serve root directory (`python -m http.server 5500 --bind 127.0.0.1`) and open `http://127.0.0.1:5500/projects.html`, `outputs.html`, and `publications.html` with zero JS console errors.
+   - Serve the root directory (`python -m http.server 5501 --bind 127.0.0.1`) and open `http://127.0.0.1:5501/projects.html`, `outputs.html`, and `publications.html` with zero JS console errors.
+
+### Production configuration
+
+- Set `ALLOWED_ORIGINS` to the exact HTTPS origin(s) serving the frontend; do not use wildcards.
+- If frontend and backend share an origin behind a reverse proxy, the frontend API helper uses that origin. For a separate backend origin, set `window.AIAC_API_BASE_URL` before loading `assets/js/api-config.js` or configure the `aiac-api-base-url` meta tag.
+- Keep all Supabase keys, including `SUPABASE_SERVICE_ROLE_KEY`, in the backend hosting environment only.
+- Apply all migration files in order before starting the API.
+- Run the API with `uvicorn app.main:app --host 0.0.0.0 --port $PORT` in production. Set `PORT` in the hosting environment and terminate TLS at the hosting platform or trusted reverse proxy.
+- Serve the static frontend through HTTPS. The `AIAC_API_BASE_URL` override is public configuration only and must never contain a Supabase key.
 
 ## 9. Running Tests
 
@@ -385,6 +415,9 @@ The test suite covers:
 
 - Root and health endpoints (`test_health.py`)
 - Student application validation and API (`test_application_validation.py`, `test_application_api.py`)
+- Contact validation, persistence, honeypot spam protection, database failures, and private migration policy (`test_contact_api.py`)
+- Published Updates filtering, response schema, and database failure behavior (`test_updates_api.py`)
+- CORS preflight and invalid route status codes (`test_health.py`)
 - Research Projects CRUD, filtering, pagination, slug uniqueness, and RBAC (`test_projects_api.py`)
 - Research Outputs CRUD, filtering, date sorting, and cascade deletion (`test_outputs_api.py`)
 - Publication Author Management, ordering, safe replacement, and person lookup (`test_output_authors_api.py`)
@@ -398,12 +431,11 @@ The test suite covers:
 - Use the service-role client only in trusted backend operations.
 - Maintain RLS policies to restrict database access.
 - Use appropriate CORS origins when deploying.
+- Public contact submission uses field limits and a honeypot; configure hosting-level rate limiting or a managed challenge if abuse requires stronger controls.
 
 ## 11. Project Status
 
-The backend includes Supabase integration, student application submission, Research Projects CRUD, Publications & Research Outputs management, Publication Author Management, Supabase Storage PDF uploads, database security policies, API endpoints, and automated tests.
-
-Additional modules can be integrated as the website develops.
+The backend includes Supabase integration, student and contact submissions, published updates, Research Projects CRUD, Publications & Research Outputs management, Publication Author Management, private Supabase Storage PDF uploads, database security policies, and automated tests.
 
 ---
 

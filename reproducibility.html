@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Code & Reproducibility — AIAC Research Centre</title>
+  <link rel="icon" type="image/png" href="assets/images/aiac_logo.png">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -42,7 +43,7 @@
       <div>AIAC RESEARCH LAB · CSE DIVISION 2 · H1 2026–27</div>
       <div class="flex items-center gap-2 text-[#64748b] dark:text-[#94a3b8]">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>TRUNK SPRINT ACTIVE · CYCLE 2026.1</span>
+        <span>PROGRAM INFORMATION · H1 2026–27</span>
       </div>
     </div>
   </div>
@@ -96,7 +97,7 @@
 
         <!-- Intake CTA Link -->
         <a href="intake.html" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono font-medium text-white bg-[#090a0f] hover:bg-[#1f2937] dark:bg-[#111216] dark:hover:bg-[#17181f] border border-[#090a0f] dark:border-[#262626] px-3.5 py-1.5 rounded-md transition shadow-sm">
-          <span>Cohort 2026</span>
+          <span>First Cohort</span>
           <span class="text-[#9ca3af]">→</span>
         </a>
 
@@ -126,7 +127,7 @@
       </nav>
       <div class="pt-3 border-t border-[#e5e7eb] dark:border-[#1e2027] flex items-center justify-between">
         <a href="intake.html" class="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-white bg-[#090a0f] dark:bg-[#17181f] border border-transparent dark:border-[#2c303c] px-3.5 py-1.5 rounded-md">
-          <span>Cohort 2026</span>
+          <span>First Cohort</span>
           <span>→</span>
         </a>
       </div>
@@ -135,300 +136,34 @@
 
   <!-- Main Content Area -->
   <main class="max-w-6xl mx-auto px-6 py-16 sm:py-20 flex-grow w-full">
+    <header class="mb-12">
+      <div class="text-[11px] font-mono text-[#6b7280] dark:text-[#808695] uppercase tracking-widest mb-3">PRACTICES DOCUMENTED IN THE OFFICIAL PROGRAM</div>
+      <h1 class="text-3xl sm:text-5xl font-medium tracking-tight text-[#090a0f] dark:text-white mb-4">Code &amp; Reproducibility</h1>
+      <p class="text-base sm:text-lg text-[#4b5563] dark:text-[#9ca3af] max-w-3xl leading-relaxed">AIAC's program sets out shared research habits and collaboration routines. It does not identify a public repository or report live CI, benchmark, or release results; the practices below should not be read as claims that those outcomes have been achieved.</p>
+    </header>
 
-    <!-- Header Section -->
-    <div class="mb-12">
-      <div class="flex items-center gap-2 text-[11px] font-mono text-[#6b7280] dark:text-[#808695] tracking-widest uppercase mb-3">
-        <span class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
-        ENGINEERING STANDARDS // OPEN SCIENCE DIRECTIVE
-      </div>
-      <h1 class="text-3xl sm:text-5xl font-medium tracking-tight text-[#090a0f] dark:text-white mb-4 leading-tight">
-        Code & Reproducibility
-      </h1>
-      <p class="text-base sm:text-lg text-[#4b5563] dark:text-[#9ca3af] max-w-3xl leading-relaxed">
-        Research claims without verifiable code are incomplete. AIAC enforces strict software engineering discipline, deterministic seeds, pinned container environments, and public artifact lineage.
-      </p>
-    </div>
-
-    <!-- Institutional Reproducibility Telemetry Strip -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-12">
-      <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
-        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Container Pinning</div>
-        <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
-          <span class="stat-counter" data-counter-target="100">100</span>
-          <span class="text-xs font-mono text-blue-600 dark:text-blue-400 font-normal">%</span>
-        </div>
-      </div>
-      <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
-        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Deterministic Seed</div>
-        <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
-          <span class="stat-counter" data-counter-target="42">42</span>
-          <span class="text-xs font-mono text-emerald-500 font-normal">fixed</span>
-        </div>
-      </div>
-      <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
-        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Flaky Regressions</div>
-        <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
-          <span class="stat-counter" data-counter-target="0">0</span>
-          <span class="text-xs font-mono text-purple-500 font-normal">tolerance</span>
-        </div>
-      </div>
-      <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
-        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Automated CI Gates</div>
-        <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
-          <span class="stat-counter" data-counter-target="24">24</span>
-          <span class="text-xs font-mono text-blue-500 font-normal">/ 7 active</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Official GitHub Org Callout -->
-    <div class="spotlight-card pod-editorial-card p-8 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm mb-16 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6 hover:shadow-lg transition">
-      <div class="space-y-1.5">
-        <div class="flex items-center gap-2 text-xs font-mono text-blue-600 dark:text-blue-400 font-semibold uppercase">
-          <span class="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
-          OFFICIAL OPEN-SOURCE REGISTRY
-        </div>
-        <h2 class="text-xl font-medium text-[#090a0f] dark:text-white flex items-center gap-2">
-          github.com/aiac-lab
-          <span class="text-xs font-mono px-2 py-0.5 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/50">Public Org</span>
-        </h2>
-        <p class="text-xs text-[#4b5563] dark:text-[#9ca3af] max-w-2xl leading-relaxed">
-          All baseline model weights, tokenizers, benchmark harnesses, raw telemetry fixtures, and continuous evaluation scripts are published under permissive academic open-source licenses.
-        </p>
-      </div>
-      <div class="flex items-center gap-3 flex-shrink-0">
-        <a href="https://github.com/aiac-lab" target="_blank" rel="noopener noreferrer" class="inline-flex items-center gap-2 px-5 py-2.5 rounded-md bg-[#090a0f] dark:bg-white text-white dark:text-black font-semibold text-xs font-mono hover:opacity-90 transition shadow-sm">
-          <span>Visit GitHub Org</span>
-          <span>↗</span>
-        </a>
-      </div>
-    </div>
-
-    <!-- Public Repositories Registry -->
-    <section class="mb-20">
-      <div class="flex items-center justify-between mb-8 pb-3 border-b border-[#e5e7eb] dark:border-[#1e2027]">
-        <div>
-          <h2 class="text-xl font-medium text-[#090a0f] dark:text-white">Public Squad Repositories</h2>
-          <p class="text-xs text-[#6b7280] dark:text-[#808695]">Official code releases with deterministic reproduction guarantees.</p>
-        </div>
-        <span class="text-xs font-mono text-[#6b7280] dark:text-[#808695] hidden sm:inline">REGISTERED SQUADS // 2026</span>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
-        <!-- Repo 1 -->
-        <article class="spotlight-card pod-editorial-card p-6 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-mono text-blue-600 dark:text-blue-400 font-medium">Pod 01 // NLP & Morphology</span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50">Apache-2.0</span>
-            </div>
-            <h3 class="text-base font-medium text-[#090a0f] dark:text-white mb-2 leading-snug">
-              <a href="https://github.com/aiac-lab/kannada-morphology-baseline" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center gap-1">
-                <span>aiac-lab/kannada-morphology-baseline</span>
-                <span>↗</span>
-              </a>
-            </h3>
-            <p class="text-xs text-[#4b5563] dark:text-[#9ca3af] leading-relaxed mb-4">
-              Standardized byte-pair tokenization, unicode normalization, and morphological evaluation baseline for low-resource Kannada text.
-            </p>
-          </div>
-          <div class="pt-3 border-t border-[#f3f4f6] dark:border-[#181a22] flex items-center justify-between text-xs font-mono text-[#6b7280] dark:text-[#808695]">
-            <span class="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">Python • Poetry</span>
-            <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              CI Passing
-            </span>
-          </div>
-        </article>
-
-        <!-- Repo 2 -->
-        <article class="spotlight-card pod-editorial-card p-6 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-mono text-blue-600 dark:text-blue-400 font-medium">Pod 02 // Edge AI & Vision</span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50">MIT</span>
-            </div>
-            <h3 class="text-base font-medium text-[#090a0f] dark:text-white mb-2 leading-snug">
-              <a href="https://github.com/aiac-lab/edge-vision-quantization" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center gap-1">
-                <span>aiac-lab/edge-vision-quantization</span>
-                <span>↗</span>
-              </a>
-            </h3>
-            <p class="text-xs text-[#4b5563] dark:text-[#9ca3af] leading-relaxed mb-4">
-              Post-training calibration routines (INT8/FP16) and automated FPS/latency profiling scripts for embedded NVIDIA Jetson platforms.
-            </p>
-          </div>
-          <div class="pt-3 border-t border-[#f3f4f6] dark:border-[#181a22] flex items-center justify-between text-xs font-mono text-[#6b7280] dark:text-[#808695]">
-            <span class="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">TensorRT • C++ • Python</span>
-            <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              CI Passing
-            </span>
-          </div>
-        </article>
-
-        <!-- Repo 3 -->
-        <article class="spotlight-card pod-editorial-card p-6 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-mono text-blue-600 dark:text-blue-400 font-medium">Pod 03 // Agentic AI & Consensus</span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50">MIT</span>
-            </div>
-            <h3 class="text-base font-medium text-[#090a0f] dark:text-white mb-2 leading-snug">
-              <a href="https://github.com/aiac-lab/agentic-pr-review" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center gap-1">
-                <span>aiac-lab/agentic-pr-review</span>
-                <span>↗</span>
-              </a>
-            </h3>
-            <p class="text-xs text-[#4b5563] dark:text-[#9ca3af] leading-relaxed mb-4">
-              Multi-agent state machines with LangGraph for deterministic code quality checks, AST linting, and mock PR review consensus.
-            </p>
-          </div>
-          <div class="pt-3 border-t border-[#f3f4f6] dark:border-[#181a22] flex items-center justify-between text-xs font-mono text-[#6b7280] dark:text-[#808695]">
-            <span class="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">LangGraph • Docker</span>
-            <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              CI Passing
-            </span>
-          </div>
-        </article>
-
-        <!-- Repo 4 -->
-        <article class="spotlight-card pod-editorial-card p-6 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col justify-between">
-          <div>
-            <div class="flex items-center justify-between mb-3">
-              <span class="text-xs font-mono text-blue-600 dark:text-blue-400 font-medium">Pod 06 // Systems & MLOps</span>
-              <span class="text-[10px] font-mono px-2 py-0.5 rounded bg-emerald-50 dark:bg-emerald-950/40 text-emerald-700 dark:text-emerald-400 border border-emerald-200 dark:border-emerald-900/50">MIT</span>
-            </div>
-            <h3 class="text-base font-medium text-[#090a0f] dark:text-white mb-2 leading-snug">
-              <a href="https://github.com/aiac-lab/mlops-experiment-harness" target="_blank" rel="noopener noreferrer" class="hover:text-blue-600 dark:hover:text-blue-400 transition flex items-center gap-1">
-                <span>aiac-lab/mlops-experiment-harness</span>
-                <span>↗</span>
-              </a>
-            </h3>
-            <p class="text-xs text-[#4b5563] dark:text-[#9ca3af] leading-relaxed mb-4">
-              Universal template repository providing automated GPU VRAM logging, Ruff linting, and MLflow run lineage for student squads.
-            </p>
-          </div>
-          <div class="pt-3 border-t border-[#f3f4f6] dark:border-[#181a22] flex items-center justify-between text-xs font-mono text-[#6b7280] dark:text-[#808695]">
-            <span class="px-2 py-0.5 rounded bg-zinc-100 dark:bg-zinc-800 text-zinc-600 dark:text-zinc-400">MLflow • GitHub Actions</span>
-            <span class="inline-flex items-center gap-1 text-emerald-600 dark:text-emerald-400 font-medium">
-              <span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>
-              CI Passing
-            </span>
-          </div>
-        </article>
+    <section class="mb-16">
+      <h2 class="text-2xl font-medium text-[#090a0f] dark:text-white mb-6">Five research habits</h2>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <article class="p-5 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]"><div class="text-xs font-mono text-blue-600 dark:text-blue-400 mb-2">01 · COLLABORATION</div><h3 class="font-medium text-sm text-[#090a0f] dark:text-white">Research across pods</h3><p class="mt-2 text-xs text-[#64748b] dark:text-[#94a3b8]">The program organizes students into six research pods and shared councils.</p></article>
+        <article class="p-5 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]"><div class="text-xs font-mono text-blue-600 dark:text-blue-400 mb-2">02 · REPRODUCIBILITY</div><h3 class="font-medium text-sm text-[#090a0f] dark:text-white">Rerunnable experiments</h3><p class="mt-2 text-xs text-[#64748b] dark:text-[#94a3b8]">The program specifies <code>./run_experiments.sh</code> as its experiment entry point.</p></article>
+        <article class="p-5 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]"><div class="text-xs font-mono text-blue-600 dark:text-blue-400 mb-2">03 · PEER REVIEW</div><h3 class="font-medium text-sm text-[#090a0f] dark:text-white">Review before merge</h3><p class="mt-2 text-xs text-[#64748b] dark:text-[#94a3b8]">The documented pull-request practice calls for one peer review before merging to the main branch.</p></article>
+        <article class="p-5 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]"><div class="text-xs font-mono text-blue-600 dark:text-blue-400 mb-2">04 · RIGOROUS EXPERIMENTS</div><h3 class="font-medium text-sm text-[#090a0f] dark:text-white">Compare repeated runs</h3><p class="mt-2 text-xs text-[#64748b] dark:text-[#94a3b8]">The roadmap lists multi-seed runs (N ≥ 5) as a planned deliverable; this is not a report of completed experiments.</p></article>
+        <article class="p-5 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]"><div class="text-xs font-mono text-blue-600 dark:text-blue-400 mb-2">05 · PRACTICAL ENGINEERING</div><h3 class="font-medium text-sm text-[#090a0f] dark:text-white">Build useful systems</h3><p class="mt-2 text-xs text-[#64748b] dark:text-[#94a3b8]">The program includes systems, GPU infrastructure, automated testbeds, CI/CD, and reproducible ML systems among Pod 06 directions.</p></article>
       </div>
     </section>
 
-    <!-- Standard Reproduction Workflow -->
-    <section class="mb-20">
-      <div class="flex items-center justify-between mb-6 pb-3 border-b border-[#e5e7eb] dark:border-[#1e2027]">
-        <div>
-          <h2 class="text-xl font-medium text-[#090a0f] dark:text-white">Standard Reproduction Protocol</h2>
-          <p class="text-xs text-[#6b7280] dark:text-[#808695]">Deterministic CLI execution harness required for all benchmarked results.</p>
-        </div>
-        <span class="text-xs font-mono text-[#6b7280] dark:text-[#808695]">CLI SPECIFICATION</span>
-      </div>
-
-      <!-- Modern Interactive Lab Terminal Workstation -->
-      <div class="lab-terminal rounded-xl border border-[#22252e] bg-[#090a0f] text-[#ededed] shadow-2xl overflow-hidden">
-        <!-- Terminal Header -->
-        <div class="px-4 py-3 bg-[#0d0f15] border-b border-[#1b1e27] flex items-center justify-between text-xs font-mono">
-          <div class="flex items-center gap-2">
-            <span class="w-3 h-3 rounded-full bg-[#ff5f56] inline-block"></span>
-            <span class="w-3 h-3 rounded-full bg-[#ffbd2e] inline-block"></span>
-            <span class="w-3 h-3 rounded-full bg-[#27c93f] inline-block"></span>
-            <span class="ml-2 text-[#7d8590] text-[11px]">bash — aiac-reproduce-runner</span>
-          </div>
-          <button id="copy-protocol-btn" onclick="navigator.clipboard && navigator.clipboard.writeText('git clone https://github.com/aiac-lab/kannada-morphology-baseline.git\ncd kannada-morphology-baseline\npoetry install --sync\npython scripts/reproduce_benchmarks.py --seed 42 --config configs/baseline.yaml'); window.showToast && window.showToast('Copied CLI reproduction commands to clipboard!');" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded bg-[#171a23] hover:bg-[#202432] text-xs text-[#9ca3af] hover:text-white border border-[#262a37] transition">
-            <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"/>
-            </svg>
-            <span>Copy Sequence</span>
-          </button>
-        </div>
-
-        <!-- Terminal Content Body -->
-        <div class="p-6 font-mono text-xs overflow-x-auto space-y-3 leading-relaxed">
-          <div class="text-[#64748b] select-none"># 1. Clone official repository from AIAC organization</div>
-          <div class="flex items-center gap-2">
-            <span class="text-blue-400 select-none">$</span>
-            <span class="text-white">git clone https://github.com/aiac-lab/kannada-morphology-baseline.git</span>
-          </div>
-          <div class="flex items-center gap-2">
-            <span class="text-blue-400 select-none">$</span>
-            <span class="text-white">cd kannada-morphology-baseline</span>
-          </div>
-
-          <div class="text-[#64748b] select-none pt-3"># 2. Pin environment dependencies with cryptographic lockfile</div>
-          <div class="flex items-center gap-2">
-            <span class="text-blue-400 select-none">$</span>
-            <span class="text-white">poetry install --sync</span>
-          </div>
-
-          <div class="text-[#64748b] select-none pt-3"># 3. Execute deterministic evaluation with verified random seed</div>
-          <div class="flex items-center gap-2">
-            <span class="text-blue-400 select-none">$</span>
-            <span class="text-emerald-400 font-semibold">python scripts/reproduce_benchmarks.py --seed 42 --config configs/baseline.yaml</span>
-          </div>
-          <div class="text-[#94a3b8] text-[11px] pt-1 pl-4 border-l border-emerald-500/40">
-            [AIAC-RUNNER] Evaluation complete: 100% deterministic score match verified against baseline artifact SHA-256.
-          </div>
-        </div>
-      </div>
+    <section class="mb-12 p-6 sm:p-8 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
+      <h2 class="text-xl font-medium text-[#090a0f] dark:text-white">Documented collaboration routines</h2>
+      <p class="mt-2 text-sm text-[#4b5563] dark:text-[#9ca3af]">Each member's program allocation is 70% pod research and 30% central council duties.</p>
+      <ul class="mt-5 grid grid-cols-1 sm:grid-cols-2 gap-4 text-sm text-[#4b5563] dark:text-[#9ca3af]">
+        <li><strong>Daily sync:</strong> a three-line asynchronous update on Discord.</li>
+        <li><strong>Writing:</strong> each member writes their own section in Overleaf.</li>
+      </ul>
+      <p class="mt-5 text-xs text-[#64748b] dark:text-[#94a3b8]">These describe the program's working model; they do not indicate that a specific repository, benchmark, or release is publicly available.</p>
     </section>
 
-    <!-- The 5 AIAC Engineering Principles -->
-    <section class="mb-20">
-      <div class="flex items-center justify-between mb-8 pb-3 border-b border-[#e5e7eb] dark:border-[#1e2027]">
-        <div>
-          <h2 class="text-xl font-medium text-[#090a0f] dark:text-white">The 5 Engineering Principles</h2>
-          <p class="text-xs text-[#6b7280] dark:text-[#808695]">Rigorous quality gates enforced on all laboratory branches and deliverables.</p>
-        </div>
-        <span class="text-xs font-mono text-[#6b7280] dark:text-[#808695]">MANDATORY PROTOCOL</span>
-      </div>
-
-      <div class="grid grid-cols-1 md:grid-cols-3 gap-6 text-xs font-mono">
-        <div class="spotlight-card pod-editorial-card p-6 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-          <div class="text-blue-600 dark:text-blue-400 mb-2 font-semibold tracking-wider">PRINCIPLE 01</div>
-          <div class="text-[#090a0f] dark:text-white font-sans text-sm font-medium mb-2">Mandatory Peer Reviews</div>
-          <p class="text-[#4b5563] dark:text-[#9ca3af] leading-relaxed font-sans">Every branch merge requires approval from the Pod Anchor and at least one Cross-Pod Council lead.</p>
-        </div>
-
-        <div class="spotlight-card pod-editorial-card p-6 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-          <div class="text-blue-600 dark:text-blue-400 mb-2 font-semibold tracking-wider">PRINCIPLE 02</div>
-          <div class="text-[#090a0f] dark:text-white font-sans text-sm font-medium mb-2">Automated CI Gates</div>
-          <p class="text-[#4b5563] dark:text-[#9ca3af] leading-relaxed font-sans">Strict formatting with Ruff and Black, static typing with Mypy, and zero-failing Pytest runs before PR review.</p>
-        </div>
-
-        <div class="spotlight-card pod-editorial-card p-6 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-          <div class="text-blue-600 dark:text-blue-400 mb-2 font-semibold tracking-wider">PRINCIPLE 03</div>
-          <div class="text-[#090a0f] dark:text-white font-sans text-sm font-medium mb-2">Deterministic Seeds</div>
-          <p class="text-[#4b5563] dark:text-[#9ca3af] leading-relaxed font-sans">All stochastic processes (data splits, model weights, token sampling) must fix random seeds (default 42).</p>
-        </div>
-
-        <div class="spotlight-card pod-editorial-card p-6 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-          <div class="text-blue-600 dark:text-blue-400 mb-2 font-semibold tracking-wider">PRINCIPLE 04</div>
-          <div class="text-[#090a0f] dark:text-white font-sans text-sm font-medium mb-2">Hardware Constraints</div>
-          <p class="text-[#4b5563] dark:text-[#9ca3af] leading-relaxed font-sans">All model evaluations record peak VRAM usage, inference latency on standard CPUs/GPUs, and FLOP estimates.</p>
-        </div>
-
-        <div class="spotlight-card pod-editorial-card p-6 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-          <div class="text-blue-600 dark:text-blue-400 mb-2 font-semibold tracking-wider">PRINCIPLE 05</div>
-          <div class="text-[#090a0f] dark:text-white font-sans text-sm font-medium mb-2">Transparent Lineage</div>
-          <p class="text-[#4b5563] dark:text-[#9ca3af] leading-relaxed font-sans">Datasets and fine-tuned checkpoints document open licenses, source URLs, and SHA256 checksums.</p>
-        </div>
-
-        <div class="spotlight-card pod-editorial-card p-6 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
-          <div class="text-purple-600 dark:text-purple-400 mb-2 font-semibold tracking-wider">GOVERNANCE</div>
-          <div class="text-[#090a0f] dark:text-white font-sans text-sm font-medium mb-2">Cross-Pod Audits</div>
-          <p class="text-[#4b5563] dark:text-[#9ca3af] leading-relaxed font-sans">The Documentation & Reproducibility Council performs random replication audits on sprint deliverables.</p>
-        </div>
-      </div>
-    </section>
-
+    <a href="assets/documents/AIAC_Research_Group_Flipbook.html" target="_blank" rel="noopener noreferrer" class="inline-block text-xs font-mono text-blue-600 dark:text-blue-400 hover:underline">View the AIAC program guide →</a>
   </main>
 
   <!-- Minimalist Academic Footer -->

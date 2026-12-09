@@ -30,6 +30,19 @@ def create_application(application: ApplicationCreate):
             detail=str(exc),
         ) from exc
 
+    except RuntimeError as exc:
+        if "not configured" in str(exc).lower() or "missing" in str(exc).lower():
+            raise HTTPException(
+                status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+                detail="Application submission is not configured.",
+            ) from exc
+
+        logger.exception("Application submission failed.")
+        raise HTTPException(
+            status_code=status.HTTP_500_INTERNAL_SERVER_ERROR,
+            detail="Unable to submit the application. Please try again later.",
+        ) from exc
+
     except Exception as exc:
         logger.exception("Application submission failed.")
 

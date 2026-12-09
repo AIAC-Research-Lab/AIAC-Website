@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Pod Detail — AIAC Research Centre</title>
+  <link rel="icon" type="image/png" href="assets/images/aiac_logo.png">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -43,7 +44,7 @@
       <div>AIAC RESEARCH LAB · CSE DIVISION 2 · H1 2026–27</div>
       <div class="flex items-center gap-2 text-[#64748b] dark:text-[#94a3b8]">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>TRUNK SPRINT ACTIVE · CYCLE 2026.1</span>
+        <span>PROGRAM INFORMATION · H1 2026–27</span>
       </div>
     </div>
   </div>
@@ -96,7 +97,7 @@
 
         <!-- Intake CTA Link -->
         <a href="intake.html" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono font-medium text-white bg-[#090a0f] hover:bg-[#1f2937] dark:bg-[#111216] dark:hover:bg-[#17181f] border border-[#090a0f] dark:border-[#262626] px-3.5 py-1.5 rounded-md transition shadow-sm">
-          <span>Cohort 2026</span>
+          <span>First Cohort</span>
           <span class="text-[#9ca3af]">→</span>
         </a>
 
@@ -126,7 +127,7 @@
       </nav>
       <div class="pt-3 border-t border-[#e5e7eb] dark:border-[#1e2027] flex items-center justify-between">
         <a href="intake.html" class="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-white bg-[#090a0f] dark:bg-[#17181f] border border-transparent dark:border-[#2c303c] px-3.5 py-1.5 rounded-md">
-          <span>Cohort 2026</span>
+          <span>First Cohort</span>
           <span>→</span>
         </a>
       </div>
@@ -182,32 +183,22 @@
       </div>
     </section>
 
-    <!-- ──────────────────────────────────────── -->
-    <!-- SECTION 3: MILESTONES -->
-    <!-- ──────────────────────────────────────── -->
     <section class="py-10 border-t border-[#e5e7eb] dark:border-[#1e2027]">
-      <div class="flex items-center justify-between mb-8">
-        <div class="flex items-center gap-2">
-          <span class="text-sm">🚀</span>
-          <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-[#090a0f] dark:text-white">
-            Milestones
-          </h2>
-        </div>
-        <div id="progress-summary-badge" class="text-xs font-mono font-medium text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 border border-blue-200 dark:border-blue-900/50 px-3 py-1 rounded">
-          <!-- e.g. Progress: 40% Complete -->
-        </div>
-      </div>
+      <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-[#090a0f] dark:text-white mb-5">
+        Guides &amp; Mentors
+      </h2>
+      <p id="pod-guides" class="text-sm text-[#4b5563] dark:text-[#9ca3af]"></p>
+    </section>
 
-      <!-- Connected Progression Line Container -->
-      <div id="milestones-container" class="mt-6">
-        <!-- Rendered dynamically -->
-      </div>
-
-      <!-- Research Ready celebration banner when completed 100% -->
-      <div id="research-ready-banner" class="hidden mt-8 p-4 rounded-lg bg-emerald-50 dark:bg-emerald-950/30 border border-emerald-200 dark:border-emerald-800/60 flex items-center gap-3 text-xs text-emerald-800 dark:text-emerald-300">
-        <span class="text-base">🎉</span>
-        <span class="font-medium">Research Ready: All foundational criteria, benchmark verification, and open artifacts have been fully validated.</span>
-      </div>
+    <section class="py-10 border-t border-[#e5e7eb] dark:border-[#1e2027]">
+      <h2 class="text-xs font-mono font-semibold uppercase tracking-wider text-[#090a0f] dark:text-white mb-5">
+        Program Directions
+      </h2>
+      <div id="pod-directions" class="flex flex-wrap gap-2"></div>
+      <p class="mt-6 text-xs text-[#6b7280] dark:text-[#808695] leading-relaxed">
+        These are the research directions for this pod; current progress is not reported here.
+        <a href="assets/documents/AIAC_Research_Group_Flipbook.html" target="_blank" rel="noopener noreferrer" class="text-blue-600 dark:text-blue-400 hover:underline">View the AIAC program guide</a>.
+      </p>
     </section>
 
   </main>
@@ -256,7 +247,7 @@
           <div class="flex items-center gap-3 text-xs font-mono font-medium text-blue-600 dark:text-blue-400 mb-4">
             <span class="tracking-widest uppercase">${pod.badge}</span>
             <span class="text-[#d1d5db] dark:text-[#2c303c]">•</span>
-            <span class="text-[#6b7280] dark:text-[#808695]">APPLIED RESEARCH SQUAD</span>
+            <span class="text-[#6b7280] dark:text-[#808695]">RESEARCH POD</span>
           </div>
           <h1 class="text-3xl sm:text-4xl lg:text-5xl font-medium tracking-tight text-[#090a0f] dark:text-white mb-5 leading-tight">
             ${pod.name}
@@ -319,121 +310,14 @@
         `).join('');
       }
 
-      const milestonesContainer = document.getElementById('milestones-container');
-      const progressSummaryBadge = document.getElementById('progress-summary-badge');
-      const researchReadyBanner = document.getElementById('research-ready-banner');
+      const guidesContainer = document.getElementById('pod-guides');
+      if (guidesContainer) guidesContainer.textContent = pod.guides.join(', ');
 
-      if (progressSummaryBadge) {
-        progressSummaryBadge.textContent = `Progress: ${pod.progressPercent}% Complete`;
-      }
-
-      if (pod.isComplete && researchReadyBanner) {
-        researchReadyBanner.classList.remove('hidden');
-      }
-
-      if (milestonesContainer) {
-        const desktopNodesHtml = pod.milestones.map((m, idx) => {
-          let nodeClass = '';
-          let nodeContent = '';
-          let labelColor = '';
-          let stageTag = '';
-
-          if (m.isCompleted) {
-            nodeClass = 'bg-blue-600 dark:bg-blue-500 text-white border-blue-600 dark:border-blue-500';
-            nodeContent = `<svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
-            labelColor = 'text-[#090a0f] dark:text-white font-medium';
-          } else if (m.isCurrent) {
-            nodeClass = 'bg-white dark:bg-[#111216] text-blue-600 dark:text-blue-400 border-2 border-blue-600 dark:border-blue-400 ring-4 ring-blue-100 dark:ring-blue-950/60';
-            nodeContent = `<div class="w-2 h-2 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse"></div>`;
-            labelColor = 'text-blue-600 dark:text-blue-400 font-semibold';
-            stageTag = `<span class="inline-block mt-0.5 text-[10px] font-mono uppercase text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-1.5 py-0.2 rounded">Current</span>`;
-          } else {
-            nodeClass = 'bg-white dark:bg-[#0c0d12] text-[#9ca3af] dark:text-[#555b68] border border-[#d1d5db] dark:border-[#272b36]';
-            nodeContent = `<span class="w-1.5 h-1.5 rounded-full bg-[#d1d5db] dark:bg-[#272b36]"></span>`;
-            labelColor = 'text-[#9ca3af] dark:text-[#555b68]';
-          }
-
-          const isNotLast = idx < pod.milestones.length - 1;
-          const nextIsCompleted = isNotLast && pod.milestones[idx + 1].isCompleted;
-          const lineClass = nextIsCompleted ? 'bg-blue-600 dark:bg-blue-500' : 'bg-[#e5e7eb] dark:bg-[#1e2027]';
-
-          return `
-            <div class="flex-1 relative flex flex-col items-center group">
-              <div class="w-7 h-7 rounded-full flex items-center justify-center milestone-node ${nodeClass} transition shadow-sm z-10">
-                ${nodeContent}
-              </div>
-              ${isNotLast ? `
-                <div class="hidden sm:block absolute top-3.5 left-1/2 w-full h-[2px] ${lineClass} z-0" style="width: 100%;"></div>
-              ` : ''}
-              <div class="mt-4 text-center px-1">
-                <div class="text-xs font-mono ${labelColor}">
-                  ${m.percentage}%
-                </div>
-                <div class="text-xs mt-1 ${labelColor} leading-tight">
-                  ${m.stage}
-                </div>
-                ${stageTag}
-                <p class="text-[11px] text-[#6b7280] dark:text-[#808695] mt-1.5 hidden md:block max-w-[130px] mx-auto leading-tight">
-                  ${m.description}
-                </p>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        const mobileNodesHtml = pod.milestones.map((m, idx) => {
-          let nodeClass = '';
-          let nodeContent = '';
-          let labelColor = '';
-          let badge = '';
-
-          if (m.isCompleted) {
-            nodeClass = 'bg-blue-600 dark:bg-blue-500 text-white border-blue-600 dark:border-blue-500';
-            nodeContent = `<svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 13l4 4L19 7"/></svg>`;
-            labelColor = 'text-[#090a0f] dark:text-white font-medium';
-          } else if (m.isCurrent) {
-            nodeClass = 'bg-white dark:bg-[#111216] text-blue-600 dark:text-blue-400 border-2 border-blue-600 dark:border-blue-400 ring-2 ring-blue-100 dark:ring-blue-950/60';
-            nodeContent = `<div class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400 animate-pulse"></div>`;
-            labelColor = 'text-blue-600 dark:text-blue-400 font-semibold';
-            badge = `<span class="text-[10px] font-mono text-blue-600 dark:text-blue-400 bg-blue-50 dark:bg-blue-950/40 px-1.5 py-0.5 rounded ml-2">Current stage</span>`;
-          } else {
-            nodeClass = 'bg-white dark:bg-[#0c0d12] text-[#9ca3af] dark:text-[#555b68] border border-[#d1d5db] dark:border-[#272b36]';
-            nodeContent = `<span class="w-1.5 h-1.5 rounded-full bg-[#d1d5db] dark:bg-[#272b36]"></span>`;
-            labelColor = 'text-[#9ca3af] dark:text-[#555b68]';
-          }
-
-          const isNotLast = idx < pod.milestones.length - 1;
-          const nextIsCompleted = isNotLast && pod.milestones[idx + 1].isCompleted;
-          const lineClass = nextIsCompleted ? 'bg-blue-600 dark:bg-blue-500' : 'bg-[#e5e7eb] dark:bg-[#1e2027]';
-
-          return `
-            <div class="relative flex items-start gap-4 pb-6 ${isNotLast ? '' : 'pb-0'}">
-              ${isNotLast ? `<div class="absolute left-3 top-6 bottom-0 w-[2px] ${lineClass}"></div>` : ''}
-              <div class="w-6 h-6 rounded-full flex items-center justify-center flex-shrink-0 z-10 ${nodeClass}">
-                ${nodeContent}
-              </div>
-              <div class="flex-grow pt-0.5">
-                <div class="flex items-center gap-2">
-                  <span class="text-xs font-mono font-medium ${labelColor}">${m.percentage}%</span>
-                  <span class="text-xs ${labelColor}">${m.stage}</span>
-                  ${badge}
-                </div>
-                <p class="text-xs text-[#6b7280] dark:text-[#808695] mt-1 leading-relaxed">
-                  ${m.description}
-                </p>
-              </div>
-            </div>
-          `;
-        }).join('');
-
-        milestonesContainer.innerHTML = `
-          <div class="hidden sm:flex items-start justify-between relative w-full pt-4 pb-6">
-            ${desktopNodesHtml}
-          </div>
-          <div class="sm:hidden space-y-1">
-            ${mobileNodesHtml}
-          </div>
-        `;
+      const directionsContainer = document.getElementById('pod-directions');
+      if (directionsContainer) {
+        directionsContainer.innerHTML = pod.directions.map(direction => `
+          <span class="px-2.5 py-1 rounded bg-[#f3f4f6] dark:bg-[#17181f] border border-[#e5e7eb] dark:border-[#222222] text-xs font-mono text-[#4b5563] dark:text-[#9ca3af]">${direction}</span>
+        `).join('');
       }
     });
   </script>

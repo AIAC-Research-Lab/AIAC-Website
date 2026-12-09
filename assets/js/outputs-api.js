@@ -384,7 +384,7 @@
             const hasFilters = currentCategory !== 'All' || searchQuery.trim() !== '';
             emptyMsgEl.textContent = hasFilters
               ? 'No research outputs match the selected category or search query.'
-              : 'No formal research outputs have been published yet. Current student investigations are actively in the baseline benchmark and prototype incubation phase.';
+              : 'No published research outputs are currently listed. Published records will appear here when available.';
           }
           if (emptyState) emptyState.classList.remove('hidden');
           if (paginationEl) paginationEl.classList.add('hidden');

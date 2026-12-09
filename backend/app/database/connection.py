@@ -64,7 +64,15 @@ def get_supabase_admin_client() -> Client:
     if _admin_supabase_client is not None:
         return _admin_supabase_client
 
-    if not settings.SUPABASE_URL or not settings.SUPABASE_SERVICE_ROLE_KEY:
+    placeholder_indicators = ["your-project-id", "your_supabase", "example"]
+    if (
+        not settings.is_supabase_configured
+        or not settings.SUPABASE_SERVICE_ROLE_KEY
+        or any(
+            indicator in settings.SUPABASE_SERVICE_ROLE_KEY.lower()
+            for indicator in placeholder_indicators
+        )
+    ):
         raise RuntimeError(
             "Supabase service-role credentials are not configured."
         )

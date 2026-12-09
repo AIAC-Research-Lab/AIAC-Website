@@ -44,11 +44,30 @@ class Settings:
     # CORS Configuration
     _raw_origins: str = os.getenv(
         "ALLOWED_ORIGINS",
-        "http://127.0.0.1:5500,http://localhost:5500,http://localhost:3000,http://127.0.0.1:8000",
+        ""
+        if ENVIRONMENT.strip().lower() == "production"
+        else "http://127.0.0.1:5500,http://localhost:5500,http://127.0.0.1:5501,http://localhost:5501,http://localhost:3000,http://127.0.0.1:8000",
     )
-    ALLOWED_ORIGINS: List[str] = [
+    _configured_origins: List[str] = [
         origin.strip() for origin in _raw_origins.split(",") if origin.strip()
     ]
+    _local_origins: List[str] = (
+        []
+        if ENVIRONMENT.strip().lower() == "production"
+        else [
+            "http://127.0.0.1:5500",
+            "http://localhost:5500",
+            "http://127.0.0.1:5501",
+            "http://localhost:5501",
+            "http://localhost:3000",
+            "http://127.0.0.1:8000",
+        ]
+    )
+    ALLOWED_ORIGINS: List[str] = list(
+        dict.fromkeys(_configured_origins + _local_origins)
+    )
+    if ENVIRONMENT.strip().lower() == "production" and not ALLOWED_ORIGINS:
+        raise ValueError("ALLOWED_ORIGINS must be configured for production.")
 
     # Supabase Configuration
     SUPABASE_URL: str = os.getenv("SUPABASE_URL", "").strip()

@@ -19,6 +19,7 @@ The AIAC Research Lab Website provides a central platform to explore the lab's r
 - Publications
 - Research Outputs
 - Updates
+- Contact
 - Student Application Form
 
 ## 2. Technologies Used
@@ -58,6 +59,7 @@ AIAC-Website/
 │   ├── requirements.txt
 │   └── README.md
 ├── application.html
+├── contact.html
 ├── index.html
 ├── intake.html
 ├── outputs.html
@@ -80,6 +82,8 @@ The backend currently provides:
 
 - Supabase PostgreSQL integration
 - Student application submission API
+- Contact message submission API
+- Published Updates, Events, and Announcements API
 - Application input validation
 - Duplicate application protection
 - Database Row Level Security (RLS)
@@ -87,6 +91,8 @@ The backend currently provides:
 - Automated backend tests
 
 For backend installation, configuration, API documentation, and testing instructions, see [`backend/README.md`](backend/README.md).
+
+The Updates page reads published entries from Supabase. Contact messages and student applications are submitted through FastAPI; database credentials are never sent to the browser.
 
 ## 5. Running the Backend Locally
 
@@ -101,6 +107,7 @@ Copy-Item .env.example .env
 ```
 
 Configure your Supabase credentials in `backend/.env`.
+For deployment, set `window.AIAC_API_BASE_URL` before loading the API helper when the backend is hosted on a different origin. Main-site pages also support the `aiac-api-base-url` meta tag; the admin API configuration uses the same window override.
 
 Start the API:
 
@@ -126,13 +133,18 @@ python -m unittest discover -s tests -v
 - Environment variables and credentials must remain private.
 - The Supabase service-role key must only be used by trusted backend code.
 - Never expose private database credentials in frontend code.
-- Database access is protected using Row Level Security (RLS).
+- Contact messages and student applications are private and protected by Row Level Security (RLS).
+- Set `ALLOWED_ORIGINS` to the exact deployed frontend origin before production use.
 
-## 8. Project Status
+## 8. Deployment preparation
 
-The website frontend and initial backend foundation are available in this repository.
+Apply the SQL files in `backend/migrations/` in order using the Supabase SQL Editor or your approved migration process. Configure `SUPABASE_URL`, `SUPABASE_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, and `ALLOWED_ORIGINS` in the backend deployment environment; never put these credentials in frontend files.
 
-The backend currently supports student application submission and Supabase database integration. Additional API modules can be developed as the project expands.
+Start the production API with `uvicorn app.main:app --host 0.0.0.0 --port $PORT` (set `PORT` in the hosting environment) and serve the frontend and API through HTTPS. Deployment requires a configured Supabase project and the migrations applied. This repository setup does not deploy services or access live database credentials.
+
+## 9. Project Status
+
+The website includes static research and people pages, API-backed projects and outputs, a database-backed Updates feed, student applications, and contact submissions. Apply the documented migrations and configure Supabase and CORS before using the backend in a deployed environment.
 
 ---
 

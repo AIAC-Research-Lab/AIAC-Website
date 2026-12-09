@@ -9,6 +9,31 @@ from urllib.parse import urlparse
 from pydantic import BaseModel, Field
 
 HTTP_URL_REGEX = re.compile(r"^https?://[^\s]+$", re.IGNORECASE)
+EMAIL_REGEX = re.compile(
+    r"^[A-Z0-9.!#$%&'*+/=?^_`{|}~-]+@"
+    r"[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?"
+    r"(?:\.[A-Z0-9](?:[A-Z0-9-]{0,61}[A-Z0-9])?)+$",
+    re.IGNORECASE,
+)
+
+
+def normalize_email_address(value: str, field_name: str = "Email") -> str:
+    """Normalize an email address and reject malformed input."""
+    if not isinstance(value, str):
+        raise ValueError(f"{field_name} must be a string.")
+    cleaned = value.strip().lower()
+    local_part, separator, _ = cleaned.rpartition("@")
+    if (
+        len(cleaned) > 254
+        or not separator
+        or len(local_part) > 64
+        or local_part.startswith(".")
+        or local_part.endswith(".")
+        or ".." in local_part
+        or not EMAIL_REGEX.fullmatch(cleaned)
+    ):
+        raise ValueError(f"{field_name} must be a valid email address.")
+    return cleaned
 
 
 def validate_optional_http_url(value: Optional[str], field_name: str = "URL") -> Optional[str]:

@@ -45,6 +45,13 @@ class TestApplicationValidation(unittest.TestCase):
             "test@example.com"
         )
 
+    def test_invalid_email_is_rejected(self):
+        data = self.valid_data.copy()
+        data["college_email"] = "not-an-email"
+
+        with self.assertRaises(ValidationError):
+            ApplicationCreate(**data)
+
     def test_invalid_github_url(self):
         data = self.valid_data.copy()
         data["github_url"] = "invalid-url"

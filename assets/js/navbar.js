@@ -3,11 +3,63 @@
  * Handles mobile drawer, accessible toggles, keyboard trap/esc, and active nav states.
  */
 
+const navbarScriptUrl = document.currentScript && document.currentScript.src;
+const aiacLogoUrl = navbarScriptUrl
+  ? new URL('../images/aiac_logo.png', navbarScriptUrl).href
+  : 'assets/images/aiac_logo.png';
+
 document.addEventListener('DOMContentLoaded', () => {
+  const brandLink = document.querySelector('header > div > a[href="index.html"]');
+  if (brandLink && !brandLink.querySelector('.site-brand-logo')) {
+    const oldMark = brandLink.querySelector('.w-5.h-5');
+    if (oldMark) oldMark.remove();
+
+    const logo = document.createElement('img');
+    logo.className = 'site-brand-logo h-8 w-8 object-contain flex-shrink-0';
+    logo.src = aiacLogoUrl;
+    logo.alt = 'AIAC official logo';
+    logo.width = 32;
+    logo.height = 32;
+    brandLink.insertBefore(logo, brandLink.firstChild);
+  }
+
+  if (!document.querySelector('link[rel="icon"]')) {
+    const favicon = document.createElement('link');
+    favicon.rel = 'icon';
+    favicon.type = 'image/png';
+    favicon.href = aiacLogoUrl;
+    document.head.appendChild(favicon);
+  }
+
   const menuBtn = document.getElementById('mobile-menu-button');
   const mobileMenu = document.getElementById('mobile-menu');
   const openIcon = document.getElementById('menu-open-icon');
   const closeIcon = document.getElementById('menu-close-icon');
+
+  document.querySelectorAll('header nav').forEach((nav) => {
+    const hasContactLink = Array.from(nav.querySelectorAll('a')).some(
+      (link) => link.getAttribute('href') === 'contact.html'
+    );
+    if (hasContactLink) return;
+
+    const referenceLink = nav.querySelector('a');
+    const contactLink = document.createElement('a');
+    contactLink.href = 'contact.html';
+    contactLink.textContent = 'Contact';
+    if (referenceLink) {
+      contactLink.className = referenceLink.className;
+      contactLink.classList.remove(
+        'nav-link-active',
+        'text-blue-600',
+        'dark:text-blue-400',
+        'font-semibold',
+        'border-b-2',
+        'border-blue-600',
+        'dark:border-blue-400'
+      );
+    }
+    nav.appendChild(contactLink);
+  });
 
   if (menuBtn && mobileMenu) {
     function toggleMobileMenu(forceState) {

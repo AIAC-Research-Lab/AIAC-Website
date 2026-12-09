@@ -9,9 +9,11 @@ from fastapi.middleware.cors import CORSMiddleware
 from app.core.config import settings
 from app.core.exceptions import register_exception_handlers
 from app.routers.applications import router as applications_router
+from app.routers.contact import router as contact_router
 from app.routers.output_authors import router as output_authors_router
 from app.routers.outputs import router as outputs_router
 from app.routers.projects import router as projects_router
+from app.routers.updates import router as updates_router
 from app.routers.uploads import router as uploads_router
 
 # Initialize the FastAPI application
@@ -67,9 +69,11 @@ def health_check():
 
 # ==============================================================================
 app.include_router(applications_router)
+app.include_router(contact_router)
 app.include_router(projects_router)
 app.include_router(outputs_router)
 app.include_router(output_authors_router)
+app.include_router(updates_router)
 app.include_router(uploads_router)
 # ==============================================================================
 # When new modules are added, import and register their routers here:

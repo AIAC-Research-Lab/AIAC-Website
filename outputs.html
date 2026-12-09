@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Research Outputs — AIAC Research Centre</title>
+  <link rel="icon" type="image/png" href="assets/images/aiac_logo.png">
   <!-- Tailwind CSS CDN -->
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
@@ -43,7 +44,7 @@
       <div>AIAC RESEARCH LAB · CSE DIVISION 2 · H1 2026–27</div>
       <div class="flex items-center gap-2 text-[#64748b] dark:text-[#94a3b8]">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>TRUNK SPRINT ACTIVE · CYCLE 2026.1</span>
+        <span>PROGRAM INFORMATION · H1 2026–27</span>
       </div>
     </div>
   </div>
@@ -96,7 +97,7 @@
 
         <!-- Intake CTA Link -->
         <a href="intake.html" class="hidden sm:inline-flex items-center gap-1.5 text-xs font-mono font-medium text-white bg-[#090a0f] hover:bg-[#1f2937] dark:bg-[#111216] dark:hover:bg-[#17181f] border border-[#090a0f] dark:border-[#262626] px-3.5 py-1.5 rounded-md transition shadow-sm">
-          <span>Cohort 2026</span>
+          <span>First Cohort</span>
           <span class="text-[#9ca3af]">→</span>
         </a>
 
@@ -126,7 +127,7 @@
       </nav>
       <div class="pt-3 border-t border-[#e5e7eb] dark:border-[#1e2027] flex items-center justify-between">
         <a href="intake.html" class="inline-flex items-center gap-1.5 text-xs font-mono font-medium text-white bg-[#090a0f] dark:bg-[#17181f] border border-transparent dark:border-[#2c303c] px-3.5 py-1.5 rounded-md">
-          <span>Cohort 2026</span>
+          <span>First Cohort</span>
           <span>→</span>
         </a>
       </div>
@@ -140,44 +141,37 @@
     <div class="mb-12">
       <div class="flex items-center gap-2 text-[11px] font-mono text-[#6b7280] dark:text-[#808695] tracking-widest uppercase mb-3">
         <span class="w-1.5 h-1.5 rounded-full bg-blue-600 dark:bg-blue-400"></span>
-        PUBLIC INDEX // ACADEMIC ARTIFACTS
+        PUBLIC INDEX // PUBLISHED RECORDS
       </div>
       <h1 class="text-3xl sm:text-5xl font-medium tracking-tight text-[#090a0f] dark:text-white mb-4 leading-tight">
         Research Outputs
       </h1>
       <p class="text-base sm:text-lg text-[#4b5563] dark:text-[#9ca3af] max-w-3xl leading-relaxed">
-        Technical reports, preprint working papers, benchmark evaluations, and open-source utilities produced by AIAC student squads. All outputs adhere to reproducible release criteria.
+        Published research outputs listed by AIAC. Each record and any available publication, report, code, or demo links are provided by the API.
       </p>
     </div>
 
     <!-- Institutional Outputs Telemetry Strip -->
-    <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-10">
+    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 mb-10">
       <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
-        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Total Outputs</div>
+        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Matching Outputs</div>
         <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
           <span id="stat-total-outputs">0</span>
           <span class="text-xs font-mono text-blue-600 dark:text-blue-400 font-normal">records</span>
         </div>
       </div>
       <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
-        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Preprints & Papers</div>
+        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Papers & Preprints on Page</div>
         <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
           <span id="stat-papers-count">0</span>
           <span class="text-xs font-mono text-blue-600 dark:text-blue-400 font-normal">works</span>
         </div>
       </div>
       <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
-        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Benchmarks</div>
+        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Benchmark Reports on Page</div>
         <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
           <span id="stat-benchmarks-count">0</span>
           <span class="text-xs font-mono text-emerald-500 font-normal">reports</span>
-        </div>
-      </div>
-      <div class="spotlight-card p-4 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027]">
-        <div class="text-[11px] font-mono uppercase text-[#6b7280] dark:text-[#808695] mb-1">Open Access</div>
-        <div class="text-2xl font-semibold text-[#090a0f] dark:text-white flex items-baseline gap-1">
-          <span class="stat-counter" data-counter-target="100">100</span>
-          <span class="text-xs font-mono text-purple-500 font-normal">%</span>
         </div>
       </div>
     </div>
@@ -249,9 +243,9 @@
 
     <!-- Professional Empty State -->
     <div id="empty-state" class="hidden text-center py-16 p-8 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] mt-6">
-      <div class="text-xs font-mono uppercase text-[#9ca3af] dark:text-[#555b68] mb-2">INCUBATION STAGE</div>
+      <div class="text-xs font-mono uppercase text-[#9ca3af] dark:text-[#555b68] mb-2">NO PUBLISHED RECORDS</div>
       <p id="outputs-empty-message" class="text-sm text-[#4b5563] dark:text-[#9ca3af] max-w-md mx-auto leading-relaxed">
-        No formal research outputs have been published in this category yet. Current student investigations are actively in the baseline benchmark and prototype incubation phase.
+        No published research outputs are currently listed. Published records will appear here when available.
       </p>
     </div>
 

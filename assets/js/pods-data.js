@@ -10,11 +10,11 @@ const PODS_DATA = [
     number: "01",
     badge: "POD 01",
     name: "Regional NLP & Indic LLMs",
-    shortFocus: "Kannada text classification, Indic language models, pseudo-labeling, LoRA fine-tuning, and multilingual NLP.",
-    description: "Conducting applied research on low-resource Indic language tokenization, Kannada sentiment & dialect parsing, cross-lingual pseudo-labeling, and compute-efficient parameter-efficient fine-tuning (PEFT/LoRA) on open weights.",
+    shortFocus: "Brings language AI to Indian languages, starting with sorting Kannada text into categories. Pseudo-labeling lets a model label unlabeled text to extend a small dataset.",
+    description: "Brings language AI to Indian languages, starting with sorting Kannada text into categories. Pseudo-labeling lets a model label unlabeled text to extend a small dataset.",
+    guides: ["Priyanka MR", "Soujanya SD"],
+    directions: ["Kannada text classification", "Pseudo-labeling", "LoRA-based adaptation"],
     icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M3 5h12M9 3v2m1.048 9.5A18.022 18.022 0 016.412 9m6.088 9h7M11 21l5-10 5 10M12.751 5C11.783 10.77 8.07 15.61 3 18.129"/></svg>`,
-    // Default initial completed milestones: 2 out of 5 = 40%
-    completedMilestones: 2,
     topSuggestions: [
       {
         name: "Hugging Face",
@@ -77,11 +77,11 @@ const PODS_DATA = [
     number: "02",
     badge: "POD 02",
     name: "Edge AI & Vision Systems",
-    shortFocus: "Real-time vision systems, traffic intelligence, YOLO models, TensorRT optimization, and edge deployment.",
-    description: "Designing latency-critical perception pipelines, INT8/FP4 quantization schemes, multi-camera telemetry streaming, and embedded acceleration across NVIDIA Jetson and edge micro-architectures.",
+    shortFocus: "Computer vision that runs in real time on the device near the camera, applied to traffic and intelligent transportation systems (ITS).",
+    description: "Computer vision that runs in real time on the device near the camera, applied to traffic and intelligent transportation systems (ITS).",
+    guides: ["Dr. Shoba M"],
+    directions: ["Real-time traffic ITS", "YOLOv10 object detection", "TensorRT INT8"],
     icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/></svg>`,
-    // Default initial completed milestones: 1 out of 5 = 20%
-    completedMilestones: 1,
     topSuggestions: [
       {
         name: "Ultralytics",
@@ -144,11 +144,11 @@ const PODS_DATA = [
     number: "03",
     badge: "POD 03",
     name: "Agentic AI & Autonomous Loops",
-    shortFocus: "Multi-agent reasoning, LangGraph workflows, grounded RAG, orchestration, and autonomous AI systems.",
-    description: "Investigating deterministic control loops, multi-agent consensus protocols, self-healing SQL/code workflows, and tool execution boundaries within unstructured enterprise environments.",
+    shortFocus: "Several AI agents that reason together and run workflows on their own, with answers grounded in retrieved documents.",
+    description: "Several AI agents that reason together and run workflows on their own, with answers grounded in retrieved documents.",
+    guides: ["Dr. Gireesh Babu C N"],
+    directions: ["Multi-agent reasoning", "LangGraph", "Autonomous workflows", "Grounded Retrieval-Augmented Generation (RAG)"],
     icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M13 10V3L4 14h7v7l9-11h-7z"/></svg>`,
-    // Default initial completed milestones: 3 out of 5 = 60%
-    completedMilestones: 3,
     topSuggestions: [
       {
         name: "LangChain",
@@ -211,11 +211,11 @@ const PODS_DATA = [
     number: "04",
     badge: "POD 04",
     name: "Healthcare & Bio-Signals",
-    shortFocus: "ECG/EEG analysis, time-series anomaly detection, bio-signal intelligence, and healthcare AI research.",
-    description: "Developing robust deep learning models for continuous physiological monitoring, ECG/EEG wave parsing, multimodal clinical signal alignment, and zero-leakage patient data validation.",
+    shortFocus: "Studies signals recorded over time from the heart (ECG) and brain (EEG), and finds unusual patterns using healthcare research datasets.",
+    description: "Studies signals recorded over time from the heart (ECG) and brain (EEG), and finds unusual patterns using healthcare research datasets.",
+    guides: ["Shama H M"],
+    directions: ["ECG/EEG time-series analysis", "Anomaly detection", "PhysioNet"],
     icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg>`,
-    // Default initial completed milestones: 1 out of 5 = 20%
-    completedMilestones: 1,
     topSuggestions: [
       {
         name: "PhysioNet",
@@ -278,11 +278,11 @@ const PODS_DATA = [
     number: "05",
     badge: "POD 05",
     name: "Secure AI & Model Ethics",
-    shortFocus: "Adversarial robustness, fairness, explainability, jailbreak evaluation, AI safety, and responsible AI.",
-    description: "Evaluating model vulnerability to adversarial prompt injections, model extraction, algorithmic bias in hiring/admissions, SHAP explainability bounds, and automated red-teaming benchmarks.",
+    shortFocus: "Tests how models can be fooled or misused, and whether they treat groups fairly.",
+    description: "Tests how models can be fooled or misused, and whether they treat groups fairly.",
+    guides: ["Dr. Usha B A", "Bhagyashree P Pujeri"],
+    directions: ["Adversarial robustness (FGSM)", "Fairness", "Model security", "Jailbreak research"],
     icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M9 12l2 2 4-4m5.618-4.016A11.955 11.955 0 0112 2.944a11.955 11.955 0 01-8.618 3.04A12.02 12.02 0 003 9c0 5.591 3.824 10.29 9 11.622 5.176-1.332 9-6.03 9-11.622 0-1.042-.133-2.052-.382-3.016z"/></svg>`,
-    // Default initial completed milestones: 2 out of 5 = 40%
-    completedMilestones: 2,
     topSuggestions: [
       {
         name: "MITRE ATLAS",
@@ -345,11 +345,11 @@ const PODS_DATA = [
     number: "06",
     badge: "POD 06",
     name: "Systems, HPC & MLOps",
-    shortFocus: "GPU infrastructure, Docker, CI/CD, testbeds, reproducibility, model deployment, and experiment tracking.",
-    description: "Constructing scalable laboratory infrastructure, heterogeneous GPU orchestration, automated regression test harnesses, artifact lineage registries, and continuous benchmark telemetry.",
+    shortFocus: "Runs the foundation the other pods depend on: shared GPUs, automated tests and repeatable ML pipelines.",
+    description: "Runs the foundation the other pods depend on: shared GPUs, automated tests and repeatable ML pipelines.",
+    guides: ["Indrakumar D R"],
+    directions: ["GPU infrastructure", "Central GPU queues", "Automated testbeds", "CI/CD", "Reproducible ML systems"],
     icon: `<svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.75" d="M5 12h14M5 12a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v4a2 2 0 01-2 2M5 12a2 2 0 00-2 2v4a2 2 0 002 2h14a2 2 0 002-2v-4a2 2 0 00-2-2m-2-4h.01M17 16h.01"/></svg>`,
-    // Default initial completed milestones: 3 out of 5 = 60%
-    completedMilestones: 3,
     topSuggestions: [
       {
         name: "MLflow",
@@ -409,98 +409,22 @@ const PODS_DATA = [
   }
 ];
 
-// Standard 5 Milestones for AIAC Research Pods
-const MILESTONE_DEFINITIONS = [
-  {
-    percentage: 20,
-    stage: "Foundation",
-    title: "Foundation",
-    description: "Core topic, initial research plan, repository, and first baseline are established."
-  },
-  {
-    percentage: 40,
-    stage: "Development",
-    title: "Development",
-    description: "Initial implementation, model pipeline, data workflow, or prototype is developed."
-  },
-  {
-    percentage: 60,
-    stage: "Experimentation",
-    title: "Experimentation",
-    description: "Experiments, benchmark runs, comparisons, and research iteration are in progress."
-  },
-  {
-    percentage: 80,
-    stage: "Validation",
-    title: "Validation",
-    description: "Results are validated, documented, reviewed, and prepared for integration or paper work."
-  },
-  {
-    percentage: 100,
-    stage: "Research Ready",
-    title: "Research Ready",
-    description: "Research deliverables, reproducibility, documentation, and final readiness are achieved."
-  }
-];
-
-/**
- * Returns all pods with enriched milestone progress objects
- */
 function getAllPods() {
-  return PODS_DATA.map(pod => enrichPodData(pod));
+  return PODS_DATA;
 }
 
 /**
  * Find a pod by ID or number string (e.g. "pod-01", "01", "1")
  */
 function getPodById(idOrNum) {
-  if (!idOrNum) return enrichPodData(PODS_DATA[0]);
+  if (!idOrNum) return PODS_DATA[0];
   const normalized = String(idOrNum).toLowerCase().trim().replace(/^pod-?/, '');
   const found = PODS_DATA.find(p => 
     p.id === idOrNum || 
     p.number === normalized || 
     p.number === normalized.padStart(2, '0')
   );
-  return found ? enrichPodData(found) : enrichPodData(PODS_DATA[0]);
-}
-
-/**
- * Enriches pod data with calculated progress and milestone state array
- */
-function enrichPodData(pod) {
-  const completedCount = Math.max(0, Math.min(5, Number(pod.completedMilestones) || 0));
-  const progressPercent = Math.round((completedCount / 5) * 100);
-
-  const enrichedMilestones = MILESTONE_DEFINITIONS.map((def, idx) => {
-    const isCompleted = idx < completedCount;
-    const isCurrent = idx === completedCount && completedCount < 5;
-    const isUpcoming = idx > completedCount;
-
-    return {
-      ...def,
-      index: idx,
-      isCompleted,
-      isCurrent,
-      isUpcoming,
-      status: isCompleted ? "completed" : (isCurrent ? "current" : "upcoming")
-    };
-  });
-
-  return {
-    ...pod,
-    completedCount,
-    progressPercent,
-    isComplete: completedCount === 5,
-    milestones: enrichedMilestones
-  };
-}
-
-/**
- * Placeholder function for future authenticated Admin/Pod-Lead integration.
- * Public users cannot invoke persistence.
- */
-function updatePodMilestone(podId, milestoneIndex) {
-  console.info(`[AIAC Admin Hook] updatePodMilestone called for ${podId} -> milestone ${milestoneIndex}. Public visitor updates are not persisted.`);
+  return found || PODS_DATA[0];
 }
 
 // Helper to provide reliable favicon / logo with fallback

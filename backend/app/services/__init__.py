@@ -7,16 +7,20 @@ handlers for specific application features, keeping endpoint handlers lightweigh
 
 from app.services import (
     application_service,
+    contact_service,
     output_author_service,
     output_service,
     project_service,
     storage_service,
+    update_service,
 )
 
 __all__ = [
     "application_service",
+    "contact_service",
     "project_service",
     "output_service",
     "output_author_service",
     "storage_service",
+    "update_service",
 ]

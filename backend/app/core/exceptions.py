@@ -7,6 +7,7 @@ import logging
 from typing import Any, Dict, Optional
 
 from fastapi import FastAPI, Request, status
+from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from postgrest.exceptions import APIError
 
@@ -105,6 +106,10 @@ def translate_postgrest_error(
     code = getattr(exc, "code", None)
     logger.warning("PostgREST API error encountered (code=%s).", code)
 
+    if code == "42703":
+        return ConfigurationError(
+            "The database schema is out of date. Apply the latest backend migrations."
+        )
     if code == "23505":
         return ConflictError(conflict_message)
     if code == "23503":
@@ -123,6 +128,24 @@ def translate_postgrest_error(
 
 def register_exception_handlers(app: FastAPI) -> None:
     """Register centralized exception handlers on the FastAPI application."""
+
+    @app.exception_handler(RequestValidationError)
+    async def handle_request_validation_error(
+        _request: Request, exc: RequestValidationError
+    ) -> JSONResponse:
+        logger.debug("Request validation failed for %s", _request.url.path)
+        errors = [
+            {
+                "loc": error.get("loc", ()),
+                "msg": error.get("msg", "Invalid request."),
+                "type": error.get("type", "value_error"),
+            }
+            for error in exc.errors()
+        ]
+        return JSONResponse(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT,
+            content={"detail": errors},
+        )
 
     @app.exception_handler(AppError)
     async def handle_app_error(_request: Request, exc: AppError) -> JSONResponse:

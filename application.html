@@ -5,6 +5,7 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <meta name="theme-color" content="#f8fafc" />
   <title>Student Application — AIAC Research Centre</title>
+  <link rel="icon" type="image/png" href="assets/images/aiac_logo.png">
   <script src="https://cdn.tailwindcss.com"></script>
   <script>
     tailwind.config = {
@@ -38,7 +39,7 @@
       <div>AIAC RESEARCH LAB · CSE DIVISION 2 · H1 2026–27</div>
       <div class="flex items-center gap-2 text-[#64748b] dark:text-[#94a3b8]">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        <span>APPLICATIONS OPEN · CYCLE 2026.1</span>
+        <span>FIRST-COHORT INFORMATION · H1 2026–27</span>
       </div>
     </div>
   </div>
@@ -94,11 +95,11 @@
       </a>
       <div class="text-[11px] font-mono text-blue-600 dark:text-blue-400 uppercase tracking-widest mb-3 flex items-center gap-2">
         <span class="w-1.5 h-1.5 rounded-full bg-emerald-500 animate-pulse"></span>
-        STUDENT APPLICATION // 2026 COHORT
+        STUDENT INTEREST // FIRST-COHORT FORM
       </div>
-      <h1 class="text-3xl sm:text-5xl font-medium tracking-tight text-[#091124] dark:text-white mb-4">Apply to AIAC Research Lab</h1>
+      <h1 class="text-3xl sm:text-5xl font-medium tracking-tight text-[#091124] dark:text-white mb-4">AIAC Student Interest Form</h1>
       <p class="text-sm sm:text-base text-[#475569] dark:text-[#94a3b8] max-w-2xl leading-relaxed">
-        Share your details and interests so the faculty directors and squad leads can understand your background and fit.
+        Share your details and research interests. This interest form does not confirm that a current intake window is open. Please <a href="contact.html" class="text-blue-600 dark:text-blue-400 underline">contact AIAC</a> to verify current dates before submitting.
       </p>
     </div>
 
@@ -189,14 +190,14 @@
           </label>
           <label class="flex items-start gap-3 text-xs leading-relaxed text-[#475569] dark:text-[#94a3b8]">
             <input name="evaluationAcknowledged" type="checkbox" required class="mt-0.5 h-4 w-4 rounded border-[#cbd5e1] text-blue-600 focus:ring-blue-500">
-            <span>I understand that selection includes a 48-hour builder evaluation and a technical review call. <span class="text-blue-600" aria-hidden="true">*</span></span>
+            <span>I understand this is an interest form and does not confirm that applications are currently open. <span class="text-blue-600" aria-hidden="true">*</span></span>
           </label>
         </div>
       </section>
 
       <div class="border-t border-[#e2e8f0] dark:border-[#1e293b] pt-6">
         <p class="mb-5 text-[11px] leading-relaxed text-amber-800 dark:text-amber-300 bg-amber-50 dark:bg-amber-950/30 border border-amber-200 dark:border-amber-900/60 rounded-md p-3">
-          Privacy and storage: this static demo saves application details in this browser only. They are not sent to AIAC or visible on another device. Do not submit sensitive information here until a secure server-side submission service is connected.
+          Your application is submitted to AIAC for review. Please provide only the information requested in this form.
         </p>
         <div id="application-status" role="status" aria-live="polite" class="hidden mb-4 rounded-md border px-4 py-3 text-sm"></div>
         <button type="submit" class="inline-flex items-center justify-center gap-2 px-7 py-3 rounded-md bg-[#091124] text-white hover:bg-[#1e293b] dark:bg-white dark:text-black font-semibold text-xs font-mono dark:hover:bg-[#e2e8f0] transition shadow-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-2 dark:focus:ring-offset-[#0c1222]">
@@ -215,6 +216,7 @@
 
   <script src="assets/js/navbar.js"></script>
   <script src="assets/js/interactions.js"></script>
+  <script src="assets/js/api-config.js"></script>
   <script src="assets/js/application-form.js"></script>
 </body>
 </html>

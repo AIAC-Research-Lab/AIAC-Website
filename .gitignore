@@ -3,6 +3,7 @@ venv/
 backend/venv/
 env/
 .venv/
+.venv-1/
 
 # Environment variables & secrets
 .env
