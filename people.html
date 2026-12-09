@@ -147,7 +147,7 @@
         People & Researchers
       </h1>
       <p class="text-base sm:text-lg text-[#4b5563] dark:text-[#9ca3af] max-w-2xl leading-relaxed">
-        AIAC's program identifies institutional leaders, pod guides, and cross-pod councils. Student council assignments are pending roster confirmation.
+        Meet AIAC's institutional leaders, pod guides, cross-pod councils, and student researchers.
       </p>
     </div>
 
@@ -204,16 +204,16 @@
       </div>
     </section>
 
-    <!-- 3. Pod Anchors & Student Researchers -->
+    <!-- 3. Pod Guides & Mentors -->
     <section class="mb-16">
       <div class="flex flex-col sm:flex-row sm:items-center justify-between mb-8 pb-3 border-b border-[#e5e7eb] dark:border-[#1e2027] gap-4">
         <div>
           <h2 class="text-lg font-medium text-[#090a0f] dark:text-white">Pod Guides & Mentors</h2>
-          <p class="text-xs text-[#6b7280] dark:text-[#808695]">The guide roster is listed by pod; student council assignments will be added once the roster is confirmed.</p>
+          <p class="text-xs text-[#6b7280] dark:text-[#808695]">Faculty and research guides supporting each pod.</p>
         </div>
 
         <!-- Pod Filter Dropdown -->
-        <select id="researcher-pod-filter" class="px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-xs font-mono text-[#090a0f] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Filter guides by research pod">
+        <select id="researcher-pod-filter" class="px-3 py-1.5 rounded-md bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] text-xs font-mono text-[#090a0f] dark:text-white focus:outline-none focus:ring-2 focus:ring-blue-500" aria-label="Filter people by research pod">
           <option value="All">All Pods</option>
           <option value="pod-01">Pod 01: Regional NLP</option>
           <option value="pod-02">Pod 02: Edge AI & Vision</option>
@@ -225,6 +225,20 @@
       </div>
 
       <div id="researchers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+        <!-- Rendered dynamically -->
+      </div>
+    </section>
+
+    <!-- 4. Student Researchers -->
+    <section class="mb-16">
+      <div class="flex flex-col sm:flex-row sm:items-end justify-between mb-8 pb-3 border-b border-[#e5e7eb] dark:border-[#1e2027] gap-3">
+        <div>
+          <h2 class="text-lg font-medium text-[#090a0f] dark:text-white">Student Researchers</h2>
+          <p class="text-xs text-[#6b7280] dark:text-[#808695] mt-1">Researchers, pod roles, guides, and profiles from the latest roster submissions.</p>
+        </div>
+        <span id="student-researcher-count" class="text-[11px] font-mono text-[#6b7280] dark:text-[#808695]"></span>
+      </div>
+      <div id="student-researchers-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
         <!-- Rendered dynamically -->
       </div>
     </section>
@@ -296,9 +310,27 @@
         `).join('');
       }
 
-      // 3. Render Pod Anchors & Researchers
+      // 3. Render Pod Guides and Student Researchers
       const researchersGrid = document.getElementById('researchers-grid');
+      const studentResearchersGrid = document.getElementById('student-researchers-grid');
+      const studentResearcherCount = document.getElementById('student-researcher-count');
       const podFilter = document.getElementById('researcher-pod-filter');
+
+      const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (character) => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      })[character]);
+      const safeProfileUrl = (value) => {
+        try {
+          const url = new URL(value);
+          return url.protocol === 'https:' || url.protocol === 'http:' ? url.href : '';
+        } catch (_error) {
+          return '';
+        }
+      };
 
       function renderResearchers(podId) {
         const guides = PODS_DATA
@@ -310,7 +342,7 @@
             podName: pod.name
           })));
 
-        researchersGrid.innerHTML = guides.map(person => `
+        if (researchersGrid) researchersGrid.innerHTML = guides.map(person => `
           <article class="spotlight-card pod-editorial-card p-6 rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300 flex flex-col justify-between">
             <div>
               <div class="flex items-center justify-between mb-2">
@@ -329,11 +361,67 @@
             </div>
           </article>
         `).join('');
+
+        const students = PEOPLE_DATA.students.filter(
+          person => podId === 'All' || person.podId === podId
+        );
+        if (studentResearcherCount) {
+          studentResearcherCount.textContent = `${students.length} researcher${students.length === 1 ? '' : 's'}`;
+        }
+        if (!studentResearchersGrid) return;
+
+        studentResearchersGrid.innerHTML = students.map(person => {
+          const pod = PODS_DATA.find(item => item.id === person.podId);
+          const podName = pod ? pod.name : person.podId.toUpperCase();
+          const photoId = /^[A-Za-z0-9_-]+$/.test(person.photoId || '')
+            ? person.photoId
+            : '';
+          const photoUrl = photoId
+            ? `https://drive.google.com/thumbnail?id=${encodeURIComponent(photoId)}&sz=w400`
+            : '';
+          const profileUrl = safeProfileUrl(person.profileUrl);
+          const profileLabel = person.profileLabel || 'LinkedIn';
+          const initials = person.name
+            .split(/\s+/)
+            .filter(Boolean)
+            .slice(0, 2)
+            .map(part => part[0])
+            .join('')
+            .toUpperCase();
+
+          return `
+            <article class="spotlight-card pod-editorial-card overflow-hidden rounded-xl bg-white dark:bg-[#111216] border border-[#e5e7eb] dark:border-[#1e2027] shadow-sm hover:shadow-lg hover:-translate-y-1 transition duration-300">
+              <div class="relative h-52 bg-[#f3f4f6] dark:bg-[#17181f] flex items-center justify-center">
+                <span class="text-3xl font-semibold text-[#94a3b8] dark:text-[#64748b]" aria-hidden="true">${escapeHtml(initials)}</span>
+                ${photoUrl ? `<img src="${photoUrl}" alt="Portrait of ${escapeHtml(person.name)}" loading="lazy" referrerpolicy="no-referrer" class="absolute inset-0 w-full h-full object-cover">` : ''}
+              </div>
+              <div class="p-5">
+                <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
+                  <span class="text-[10px] font-mono uppercase px-2 py-1 rounded bg-blue-50 dark:bg-blue-950/40 text-blue-600 dark:text-blue-400 border border-blue-200 dark:border-blue-900/50 font-semibold">${escapeHtml(person.role)}</span>
+                  <a href="pod.html?id=${encodeURIComponent(person.podId)}" class="text-[10px] font-mono text-[#6b7280] dark:text-[#808695] hover:text-blue-600 dark:hover:text-blue-400 font-semibold">${escapeHtml(person.podId.toUpperCase())}</a>
+                </div>
+                <h3 class="text-base font-medium text-[#090a0f] dark:text-white mb-1">${escapeHtml(person.name)}</h3>
+                <p class="text-[11px] text-[#6b7280] dark:text-[#808695] leading-relaxed">${escapeHtml(podName)}</p>
+                <p class="mt-2 text-xs text-[#4b5563] dark:text-[#9ca3af]">Guide: ${escapeHtml(person.guide)}</p>
+                <div class="mt-4 pt-3 border-t border-[#f3f4f6] dark:border-[#181a22]">
+                  ${profileUrl ? `<a href="${escapeHtml(profileUrl)}" target="_blank" rel="noopener noreferrer" class="text-xs text-blue-600 dark:text-blue-400 hover:underline">View ${escapeHtml(profileLabel)} profile ↗</a>` : '<span class="text-[11px] text-[#9ca3af] dark:text-[#64748b]">Profile link not provided</span>'}
+                </div>
+              </div>
+            </article>
+          `;
+        }).join('');
+
+        studentResearchersGrid.classList.add('reveal-visible');
+        studentResearchersGrid.querySelectorAll('img').forEach(image => {
+          image.addEventListener('error', () => image.remove(), { once: true });
+        });
       }
 
-      podFilter.addEventListener('change', (e) => {
-        renderResearchers(e.target.value);
-      });
+      if (podFilter) {
+        podFilter.addEventListener('change', (e) => {
+          renderResearchers(e.target.value);
+        });
+      }
 
       renderResearchers('All');
     });
