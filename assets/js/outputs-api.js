@@ -60,16 +60,25 @@
       }
     }
 
-    function showError(message) {
-      container.innerHTML = '';
-      if (emptyState) emptyState.classList.add('hidden');
-      if (paginationEl) paginationEl.classList.add('hidden');
-      if (errorMsgEl) errorMsgEl.textContent = message;
-      if (errorEl) errorEl.classList.remove('hidden');
-      if (statTotalEl) statTotalEl.textContent = '—';
-      if (statPapersEl) statPapersEl.textContent = '—';
-      if (statBenchmarksEl) statBenchmarksEl.textContent = '—';
-    }
+    
+function showError(message) {
+  container.innerHTML = '';
+
+  if (loadingEl) loadingEl.classList.add('hidden');
+  if (errorEl) errorEl.classList.add('hidden');
+  if (paginationEl) paginationEl.classList.add('hidden');
+
+  if (emptyMsgEl) {
+    emptyMsgEl.textContent =
+      'Research outputs have not been published yet. Please check back soon for publications, papers, and benchmark reports.';
+  }
+
+  if (emptyState) emptyState.classList.remove('hidden');
+
+  if (statTotalEl) statTotalEl.textContent = '0';
+  if (statPapersEl) statPapersEl.textContent = '0';
+  if (statBenchmarksEl) statBenchmarksEl.textContent = '0';
+}
 
     function formatAuthorsMarkup(item) {
       const authors = Array.isArray(item.authors) ? [...item.authors] : [];
